@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO AI 識別履帶救援車開發日誌，收錄樹莓派串流、履帶控制除錯、YOLO 畫面及室內實測。">
+  <title>AI 識別履帶救援車開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero img { object-position: 50% 43%; }
+    .demonstration { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; margin-top: 20px; }
+    .clip video { max-height: 520px; background: #101a21; }
+    .detection img { aspect-ratio: 9 / 8; object-fit: cover; object-position: center; }
+    thead th:nth-child(2), thead th:nth-child(3) { width: 42%; }
+    @media (max-width: 640px) { .demonstration { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">架構</a><a href="#results">實測</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="crawler" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">Raspberry Pi 5 · YOLO</p>
+      <h1>AI 識別履帶救援車<span>從攝影機搶占到邊看邊操控</span></h1>
+      <p>我把 USB 攝影機、雙履帶和馬達驅動板裝上同一台車，用筆電看車頭影像、下移動指令，並在電腦端加上 YOLO 物件框。有一輪測試已經能看到影像，馬達端卻收不到指令。我把兩條路徑拆開查，最後一起放到實車上測。</p>
+    </div>
+    <figure>
+      <a href="assets/rescue-cover.webp"><img src="assets/rescue-cover.webp" alt="履帶救援車車頭的 USB 攝影機、雙履帶與上方樹莓派外殼" fetchpriority="high"></a>
+      <figcaption>攝影機裝在車頭。Raspberry Pi 5 和雙路馬達驅動板固定在車身上。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>Raspberry Pi 5</span><span>MJPG-Streamer</span><span>ZK-BM1</span><span>Windows · YOLO</span></div>
+    <section id="timeline">
+      <h2>從看到畫面到控制實車</h2>
+      <ol class="timeline">
+        <li><time datetime="2025-11-08">2025.11.08</time><div><strong>先讓 USB 攝影機出流</strong><p>我關閉占用攝影機的 Cheese，再用 YUYV 啟動串流。啟動輸出顯示 640 × 480，設定 30 fps，服務走 HTTP 8080。</p></div></li>
+        <li><time datetime="2025-11-09">2025.11.09</time><div><strong>開機有影像，馬達服務另外排查</strong><p>開機後我在筆電看到車頭畫面，接著手動啟動馬達服務，處理控制腳本的語法錯誤。</p></div></li>
+        <li><time datetime="2025-11-12">2025.11.12</time><div><strong>在 Windows 疊上 YOLO 偵測框</strong><p>我在 Windows 遇到工具名稱找不到的問題，接著做出可拖曳辨識範圍、顯示 FPS 的辨識程式，並把原始串流與人物辨識框放在一起比較。</p></div></li>
+        <li><time datetime="2025-12-19">2025.12.19</time><div><strong>依照乙太網路的實際位址重連</strong><p>我確認控制和串流服務的監聽埠後，用樹莓派的有線位址重連。筆電顯示車頭影像，DualSense 手把有回應。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>攝影機插著，串流程式卻打不開</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>USB 攝影機出現在 <code>/dev/video0</code>，但 Cheese 還在使用它，啟動串流時裝置忙碌。</dd>
+            <dt>改法</dt><dd>我關閉 Cheese，再重啟 MJPG-Streamer。啟動輸出顯示攝影機改用 YUYV。</dd>
+            <dt>結果</dt><dd>樹莓派啟動 HTTP 串流，我在筆電瀏覽器看到了車頭畫面。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>串流能看，馬達指令卻收不到</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>瀏覽器有畫面，馬達端卻沒收到指令。把控制服務拉出來手動啟動時，終端機報了 Bash 語法錯誤。</dd>
+            <dt>改法</dt><dd>我把影像服務和控制服務分開測。先修正啟動腳本，再把 Python 馬達服務接進開機流程。</dd>
+            <dt>結果</dt><dd>我在終端機執行修訂後的腳本，確認控制埠和影像埠都在監聽。室內試車時，履帶移動和車頭影像更新出現在同一段影片。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>PowerShell 找不到 <code>yolo</code> 和 <code>conda</code></summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我在 PowerShell 輸入 <code>yolo</code> 和 <code>conda</code> 時，終端機顯示找不到指令。</dd>
+            <dt>改法</dt><dd>我寫了 Python 辨識程式，讓模型對選定的螢幕區域推論。拖曳選取時，我可對照原始串流確認擷取範圍。</dd>
+            <dt>結果</dt><dd>辨識視窗在人物位置畫出框，我把它和原始串流並排比較。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>還在用舊位址，車端服務其實已啟動</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我的 Windows 程式使用舊的樹莓派位址。車端服務已開始監聽，筆電連到舊位址時收不到影像和控制訊號。</dd>
+            <dt>改法</dt><dd>我查到樹莓派的有線位址，將影像與控制連線改到同一個位址。影像用 8080 埠，控制用 5000 埠。</dd>
+            <dt>結果</dt><dd>重新連線後，我在筆電看到車頭畫面，DualSense 手把也有回應。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>影像和控制各走哪一條路</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">路徑</th><th scope="col">車端</th><th scope="col">電腦端</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">影像回傳</th><td>USB 攝影機接 Raspberry Pi 5，由 MJPG-Streamer 提供串流。</td><td>Windows 瀏覽器顯示車頭畫面，供操作時觀察。</td></tr>
+            <tr><th scope="row">畫面辨識</th><td>車端提供攝影機畫面。</td><td>YOLO 程式擷取選定的螢幕區域，顯示偵測框。</td></tr>
+            <tr><th scope="row">履帶控制</th><td>Pi 接收 TCP 指令，經 ZK-BM1 驅動左右 12V DC 齒輪馬達。</td><td>我先用 WASD 輸入方向，再測試 DualSense 手把。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="gallery cad">
+        <figure><a href="assets/components.webp"><img src="assets/components.webp" alt="履帶車俯視，標示相機、驅動板、樹莓派、齒輪馬達和 3D 列印板" width="2048" height="2048" loading="lazy"></a><figcaption><strong>實車配置</strong>USB 攝影機固定在前方，樹莓派與驅動板裝在兩條履帶之間。</figcaption></figure>
+        <figure><a href="assets/motor-driver.webp"><img src="assets/motor-driver.webp" alt="鎖在 3D 列印板上的 ZK-BM1 馬達驅動板與端子" width="2048" height="2048" loading="lazy"></a><figcaption><strong>ZK-BM1 驅動板</strong>藍色端子連接兩側馬達，控制線接往車上的樹莓派。</figcaption></figure>
+      </div>
+    </section>
+    <section id="results">
+      <h2>室內實測與辨識畫面</h2>
+      <div class="demonstration">
+        <figure class="clip">
+          <video controls playsinline preload="metadata" poster="assets/drive-and-video.webp" width="360" height="408" aria-label="履帶車轉向和筆電即時影像測試">
+            <source src="assets/drive-and-video.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>同一場測試的車身與串流</strong>畫面上方的履帶車轉向並往房間另一端移動，下方筆電同時顯示車頭視角的變化。</figcaption>
+        </figure>
+        <figure class="detection">
+          <img src="assets/yolo-test.webp" alt="Windows 畫面上的兩個視窗，左側為原始串流，右側的人物影像疊上紅色 YOLO 物件框" width="1080" height="1920" loading="lazy">
+          <figcaption><strong>原始串流與 YOLO 框選對照</strong>左側是瀏覽器串流，右側是人物辨識框。我依照車頭畫面操作履帶車。</figcaption>
+        </figure>
+      </div>
+      <div class="gallery cad">
+        <figure><a href="assets/ethernet-layout.webp"><img src="assets/ethernet-layout.webp" alt="地面上的履帶車透過網路線直接接到 Windows 筆電" width="2047" height="2047" loading="lazy"></a><figcaption><strong>乙太網路直連</strong>筆電與車上的樹莓派用同一條有線連線做室內測試。</figcaption></figure>
+        <figure><a href="assets/mjpg-preview.webp"><img src="assets/mjpg-preview.webp" alt="車體和筆電同框，筆電瀏覽器載入 MJPG-Streamer 的攝影機畫面" width="2047" height="2047" loading="lazy"></a><figcaption><strong>先驗證原始串流</strong>能先在瀏覽器看到攝影機畫面，再把辨識程式接進電腦端。</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>

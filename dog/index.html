@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO ESP32 電子機械狗開發日誌，收錄伺服方向校正、對角步態、LCD 除錯及桌上動作實錄。">
+  <title>ESP32 電子機械狗開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero img { object-position: 50% 43%; }
+    .hero img { object-position: center; }
+    .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .bench-grid .table-wrap { border: 1px solid var(--line); border-radius: 9px; }
+    caption { padding: 11px 12px; text-align: left; color: var(--ink); background: var(--panel); font-weight: 700; }
+    tbody th { white-space: nowrap; }
+    .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    .clips video { aspect-ratio: 16 / 9; object-fit: contain; background: #08131a; }
+    @media (max-width: 760px) { .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 610px) { .clips, .bench-grid { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">步態</a><a href="#results">實測</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="dog" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">ESP32 · 四足步態</p>
+      <h1>ESP32 電子機械狗<span>把四支腳的前後方向對齊</span></h1>
+      <p>我用 ESP32 控制四顆 MG90S 伺服，每顆伺服帶動一支腳，前方的 LCD1602 顯示開機和待配對狀態。把四支腳一起帶動時，左右鏡像安裝造成的方向差才變得明顯。我改成逐腳測，再用兩組對角腳交替擺動。</p>
+    </div>
+    <figure>
+      <a href="assets/bench-unit.jpg"><img src="assets/bench-unit.jpg" alt="機械狗實機，前方為藍色字元 LCD，上方為電池盒，下方由四支伺服搖臂支撐" width="1705" height="960" fetchpriority="high"></a>
+      <figcaption>實機以洞洞板、四顆伺服及搖臂組成，前方裝字元 LCD，上方放置電池盒。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>ESP32</span><span>MG90S × 4</span><span>LCD1602 · I²C</span></div>
+    <section id="timeline">
+      <h2>從接線到對角步態</h2>
+      <ol class="timeline">
+        <li><time datetime="2025-11-05">2025.11.05</time><div><strong>建立四支腳的編號</strong><p>我依左前、右前、左後、右後把腳編為 1 到 4。LCD 的 SDA 和 SCL 接到 GPIO21 與 GPIO22，掃出的位址是 0x27。</p></div></li>
+        <li><time datetime="2025-11-06">2025.11.06</time><div><strong>逐腳測方向，再合成兩組動作</strong><p>我逐腳試動，發現第 1、3 腳與其餘兩腳的擺動方向相反。校正後，我用 1＋4 和 2＋3 兩組腳交替擺動，實測車身向前移動。</p></div></li>
+        <li><time datetime="2025-11-06">2025.11.06</time><div><strong>加上藍牙控制入口</strong><p>我用 ESP32 的 BluetoothSerial 定義前進、左右轉與停止指令。開機後，LCD 顯示「Pair &amp; Control」。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>角度一起加，腳卻沒有朝同一邊擺</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我對四顆伺服套用相同的角度變化時，第 1、3 支腳往反方向擺。左右伺服採鏡像安裝。</dd>
+            <dt>改法</dt><dd>我以機身朝前為基準逐腳測試，將第 1、3 腳的程式方向反轉，第 2、4 腳沿用原方向。</dd>
+            <dt>結果</dt><dd>四支腳的「前擺」指令都以機身朝前為基準。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>把四腳配成兩組對角步態</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>逐腳試動時，我能分別確認角度與方向。四腳合起來前進時，我改用對角腳分組。</dd>
+            <dt>改法</dt><dd>我把對角腳配成 1＋4 和 2＋3。第一拍讓 1＋4 前擺、2＋3 後擺，第二拍互換，接著循環。</dd>
+            <dt>結果</dt><dd>11 月 6 日，我在桌上實測這組順序，四腳交替擺動，機身向前移動。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>LCD 要過兩關，先編得過，再找對 I²C 位址</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>編譯時找不到 <code>LiquidCrystal_I2C.h</code>。我把函式庫和模組位址分開檢查。</dd>
+            <dt>改法</dt><dd>我裝好 LCD 函式庫，再用 GPIO21／22 執行 I²C 掃描，把 LCD 位址設成 <code>0x27</code>。</dd>
+            <dt>結果</dt><dd>我讓 LCD 依序顯示載入、系統就緒和配對提示。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>腳位、方向與兩拍走法</h2>
+      <div class="bench-grid">
+        <div class="table-wrap">
+          <table>
+            <caption>四顆伺服的實機對照</caption>
+            <thead><tr><th scope="col">腳</th><th scope="col">位置</th><th scope="col">ESP32</th><th scope="col">程式方向</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>左前</td><td>GPIO13</td><td>反轉</td></tr>
+              <tr><th scope="row">2</th><td>右前</td><td>GPIO14</td><td>原方向</td></tr>
+              <tr><th scope="row">3</th><td>左後</td><td>GPIO33</td><td>反轉</td></tr>
+              <tr><th scope="row">4</th><td>右後</td><td>GPIO25</td><td>原方向</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>前進步態</caption>
+            <thead><tr><th scope="col">階段</th><th scope="col">前擺</th><th scope="col">後擺</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">第一拍</th><td>1 左前＋4 右後</td><td>2 右前＋3 左後</td></tr>
+              <tr><th scope="row">第二拍</th><td>2 右前＋3 左後</td><td>1 左前＋4 右後</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="source">我以機身朝前為基準，定義四支腳的擺動方向。</p>
+    </section>
+    <section id="results">
+      <h2>組裝、開機與動作實錄</h2>
+      <div class="gallery clips">
+        <figure><video controls playsinline preload="metadata" poster="assets/bench-wiring.webp" width="960" height="540" aria-label="從側面檢視機械狗的電池盒、伺服與接線"><source src="assets/bench-wiring.mp4" type="video/mp4"></video><figcaption><strong>組裝近看</strong>從正面轉到側面，看得到電池盒、洞洞板，以及四足下面的伺服搖臂。</figcaption></figure>
+        <figure><video controls playsinline preload="metadata" poster="assets/lcd-startup.webp" width="960" height="540" aria-label="機械狗 LCD 顯示載入、系統就緒與藍牙待配對畫面"><source src="assets/lcd-startup.mp4" type="video/mp4"></video><figcaption><strong>LCD 開機流程</strong>螢幕依序顯示載入、系統就緒與「Pair &amp; Control」待配對提示。</figcaption></figure>
+        <figure><video controls playsinline preload="metadata" poster="assets/desk-motion.webp" width="960" height="540" aria-label="四足機械狗在桌墊上擺動與移動"><source src="assets/desk-motion.mp4" type="video/mp4"></video><figcaption><strong>桌上動作測試</strong>低角度拍到伺服搖臂擺動，以及機身在桌墊上的短距移動。</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>
