@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO Arduino 自動掃拖地機器人開發日誌，收錄三代原型、踩雷修正、科展報告與實機影片。">
+  <title>Arduino 自動掃拖地機器人開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.25rem, 4.4vw, 3.9rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .diagrams, .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .photos, .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gallery a { display: block; }
+    .three img, .diagrams img { aspect-ratio: 4 / 3; object-fit: contain; background: #08131c; }
+    .photos img { aspect-ratio: 3 / 4; object-fit: cover; }
+    .photos figure:first-child img { object-fit: contain; background: #08131c; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    .evidence img, .evidence video { height: 420px; object-fit: contain; background: #08131c; }
+    .report-link { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; padding: 15px 17px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; }
+    .report-link p { color: var(--soft); font-size: .92rem; margin: .2rem 0 0; }
+    .diary-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; list-style: none; padding: 0; }
+    .diary-links a { display: block; padding: 9px 13px; border: 1px solid var(--line); border-radius: 7px; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .photos, .three, .diagrams, .evidence, .diary-links { grid-template-columns: 1fr; }
+      .evidence img, .evidence video { height: 360px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+      .photos img { aspect-ratio: 4 / 5; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">系統</a><a href="#build">機構</a><a href="#evidence">影片與資料</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="cleaner" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">2025 高雄市科展 · 工程學科</p>
+      <h1>Arduino 自動掃拖地機器人<span>從避障自走車到掃拖整合</span></h1>
+      <p>我先做了一台能轉彎的自走車，再把吸塵風扇、掃地機構和水箱放進同一個圓形底盤。從一顆正前方的超音波做到左右測距和碰撞補位，期間做過原型、2 號和 3 號，也重新安排了馬達和控制電路的供電。</p>
+    </div>
+    <figure>
+      <img src="assets/robot-cover.webp" width="1400" height="788" alt="掃拖地機器人成品掀開上蓋，可見水箱旋蓋、風扇與車內配線" fetchpriority="high">
+      <figcaption>成品掀蓋後的圓形底盤、中央吸塵風扇及後側水箱。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>Arduino Nano · L298N</span><span>雙超音波 · 碰撞擋板 · HC-06</span><span>校內科展第一名 · 高雄市科展佳作</span></div>
+    <section id="timeline">
+      <h2>四個製作階段</h2>
+      <ol class="timeline">
+        <li><time datetime="2024-10">2024.10</time><div><strong>先把避障自走車做出來</strong><p>我用市售套件練習 Arduino、L298N 和超音波，將測距接進左右輪避障控制。</p></div></li>
+        <li><time datetime="2024-11">2024.11</time><div><strong>原型裝入自製底座</strong><p>我將 Uno 和 L298N 分開供電。試車時一側輪子停止轉動，正前方的單顆超音波也掃不到側邊。</p></div></li>
+        <li><time datetime="2024-12">2024.12</time><div><strong>2 號加風扇、掃帚與雙超音波</strong><p>我換成三串 18650 電池盒，在底部開吸入口，左右斜前各裝一顆超音波。試車時掃帚卡住馬達，車頭也漏掉正中的細椅腳。</p></div></li>
+        <li><time datetime="2025-01-01">2025.01.01–02.13</time><div><strong>3 號重新建模並整合掃拖</strong><p>我在 Nomad Sculpt 重畫底座和探頭位置，加入掃地滾筒、水箱、撞擊板及手機藍牙啟停。</p></div></li>
+        <li><time datetime="2025-02-20">2025.02–04</time><div><strong>科展展示</strong><p>我以這台掃拖地機器人參展，2 月 20 日獲校內科展第一名，4 月 26 日獲高雄市第 65 屆中小學科學展覽會佳作。</p></div></li>
+      </ol>
+      <p class="source"><a href="#diary">我的研究日誌</a></p>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>換了新 9 V 電池，還是一邊的輪子不轉</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我用行動電源供 Uno、9 V 乾電池供 L298N。換上新乾電池後，開機不久就只剩一側 TT 減速馬達轉動。</dd>
+            <dt>怎麼查</dt><dd>我重複試車，把排查重點放到 9 V 乾電池供應馬達的電流。</dd>
+            <dt>改法</dt><dd>我在 12 月的 2 號車換成三串 18650 電池盒，改善馬達供電。</dd>
+          </dl><p class="source"><a href="assets/diary-3.webp">11 月原型紀錄</a> · <a href="assets/diary-4.webp">12 月 2 號紀錄</a></p></div>
+        </details>
+        <details class="case">
+          <summary>一顆看不到側邊，兩顆又漏掉正中的椅腳</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>原型的探頭只朝正前方，車會卡在角落。我在 2 號改用左右斜前雙探頭，實測漏掉兩個探測範圍之間的細椅腳。</dd>
+            <dt>改法</dt><dd>我在 3 號保留左右測距，在前方加上彈簧撞擊板與微動開關，碰到正前方的障礙物時觸發迴轉。</dd>
+            <dt>結果</dt><dd>我在科展版測試中讓車正面碰到障礙物，撞擊板觸發迴轉。</dd>
+          </dl><p class="source"><a href="assets/diary-4.webp">2 號日誌</a> · <a href="assets/diary-6.webp">3 號日誌</a> · <a href="assets/science-fair-report.pdf#page=27">報告第 23–24 頁</a></p></div>
+        </details>
+        <details class="case">
+          <summary>自製掃帚卡在地板上，最後燒了馬達</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我在風扇兩側裝掃帚，把灰塵掃向中央吸入口。掃帚卡住地板後，馬達因過載燒損。拆掉掃帚再試，窄開口的集塵效果也不好。</dd>
+            <dt>改法</dt><dd>我在 3 號用單一 TT 馬達帶掃地滾筒，搭配風扇，把掃地與吸塵接在同一套機構上。</dd>
+            <dt>結果</dt><dd>我完成 3 號滾筒和風扇的裝配，並完成掃地測試。</dd>
+          </dl><p class="source"><a href="assets/diary-4.webp">2 號掃帚與吸入口測試</a> · <a href="assets/diary-6.webp">3 號滾筒實作</a></p></div>
+        </details>
+        <details class="case">
+          <summary>底座印完了，超音波探頭裝不進去</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我把 3 號底座印出來試裝，超音波模組卡在底座內側。</dd>
+            <dt>改法</dt><dd>我重畫探頭裝配位置，把底座和固定處一起印，撞擊板、插銷、頂蓋與支座分開製作。</dd>
+            <dt>結果</dt><dd>探頭裝進外殼開口，前方也留出了撞擊板的行程。</dd>
+          </dl><p class="source"><a href="assets/diary-5.webp">首次列印與試裝照片</a> · <a href="#build">正式版模型與組裝照</a></p></div>
+        </details>
+        <details class="case">
+          <summary>模組一多，靠 Nano 的 5 V 供電不夠</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我在整合 3 號時測到 Nano 的 5 V 輸出帶不動全部模組，接上驅動板的 5 V 後 Nano 也沒有啟動。</dd>
+            <dt>改法</dt><dd>我加上獨立穩壓，將電池電源轉成 5 V 供模組使用，左右輪由 L298N 驅動。</dd>
+          </dl><p class="source"><a href="assets/diary-6.webp">3 號供電紀錄</a></p></div>
+        </details>
+        <details class="case">
+          <summary>撞到正面就固定右轉，左邊有空也用不到</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>我把初版微動開關觸發接到固定右轉。右側出現障礙物時，程式也下達右轉指令。</dd>
+            <dt>改法</dt><dd>我改成比較左右超音波距離，優先轉向空間較大的一側，正面撞擊則觸發迴轉。</dd>
+            <dt>結果</dt><dd>我分別測了直行、左側有空時左轉、右側有空時右轉，以及撞板觸發迴轉。</dd>
+          </dl><p class="source"><a href="assets/science-fair-report.pdf#page=26">報告第 22–23 頁</a></p></div>
+        </details>
+        <details class="case">
+          <summary>程式編不過，後來空場也會觸發避障</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>2 月 10 日編譯出現 <code>'stopRobot' was not declared in this scope</code>。之後試車時，空場也會觸發避障。</dd>
+            <dt>怎麼查</dt><dd>我把 <code>stopRobot</code>、<code>moveForward</code>、<code>turnLeft</code> 的宣告移到 <code>setup()</code> 前，再逐路檢查光敏門檻、微動開關電位與左右超音波距離。</dd>
+            <dt>測試</dt><dd>我測試側邊距離門檻 15 cm、光敏門檻 500，並在科展版拍下無障礙時的直行測試。</dd>
+          </dl><p class="source"><a href="assets/science-fair-report.pdf#page=26">報告第 22 頁直行測試</a></p></div>
+        </details>
+        <details class="case">
+          <summary>水箱可以出水，流速卻不好控制</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我用水箱底部的小孔出水，拖地試作時水流速度不好控制。</dd>
+            <dt>改法</dt><dd>我在水箱下方貼抹布，將出水引到布上，並減少每次裝入的水量。</dd>
+            <dt>結果</dt><dd>科展版以小孔供水，利用抹布減緩出水速度。</dd>
+          </dl><p class="source"><a href="assets/diary-6.webp">3 號水箱實作</a> · <a href="assets/science-fair-report.pdf#page=28">報告第 24 頁</a></p></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>3 號的控制與清潔機構</h2>
+      <ol class="flow">
+        <li><strong>感測</strong><span>兩顆超音波讀斜前方距離，正前撞擊板壓到微動開關。程式也讀光敏電阻做防跌落判斷。</span></li>
+        <li><strong>走位</strong><span>Nano 決定直行或迴避，L298N 控制左右 TT 輪馬達。</span></li>
+        <li><strong>掃拖</strong><span>TT 馬達帶滾筒，12 V 風扇做吸塵。水箱底部以小孔供水到抹布。</span></li>
+        <li><strong>啟停</strong><span>手機透過 HC-06 發出開始或停止指令，繼電器控制掃地滾筒。</span></li>
+      </ol>
+      <h3 class="subheading">科展報告的走位測試</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">測試條件</th><th scope="col">記錄到的反應</th><th scope="col">報告圖號</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">前方與側邊都沒有障礙</th><td>直線前進</td><td>圖 4-2</td></tr>
+            <tr><th scope="row">右側障礙較近，左側較空</th><td>左轉</td><td>圖 4-3</td></tr>
+            <tr><th scope="row">左側障礙較近，右側較空</th><td>右轉</td><td>圖 4-4</td></tr>
+            <tr><th scope="row">前方障礙物壓下撞擊板</th><td>180° 迴轉</td><td>圖 4-5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="source"><a href="assets/science-fair-report.pdf#page=25">科展報告第 21–23 頁</a></p>
+      <div class="gallery diagrams">
+        <figure><a href="assets/wiring-figure.webp"><img src="assets/wiring-figure.webp" alt="原報告第 4 頁，Arduino Nano、風扇、繼電器、L298N 和感測模組的接線圖" loading="lazy"></a><figcaption><strong>系統接線圖</strong>科展報告圖 3-1。點圖放大。</figcaption></figure>
+        <figure><a href="assets/logic-draft.webp"><img src="assets/logic-draft.webp" alt="2 月 2 日繪製的早期流程圖，包含啟動、測距、光敏和微動開關判斷" loading="lazy"></a><figcaption><strong>早期控制流程</strong>2 月 2 日畫的程式流程，保留當時的 15 cm 判斷和藍牙啟停。</figcaption></figure>
+      </div>
+    </section>
+    <section id="build">
+      <h2>底座、撞擊板與整機裝配</h2>
+      <p>圓形底座中間留掃地滾筒和吸塵配件的位置，兩側放輪組。圓弧撞擊板用彈簧復位，超音波探頭各有固定開口。</p>
+      <div class="gallery three">
+        <figure><a href="assets/cad-chassis-top.webp"><img src="assets/cad-chassis-top.webp" alt="圓形底座俯視模型，內有輪位和長方形開槽" loading="lazy"></a><figcaption><strong>底座俯視</strong>左右輪位與中央清潔機構開槽。</figcaption></figure>
+        <figure><a href="assets/cad-chassis-front.webp"><img src="assets/cad-chassis-front.webp" alt="圓形底座斜視模型，可見探頭孔和前方開口" loading="lazy"></a><figcaption><strong>底座外側</strong>感測開口及前方機構的裝配位置。</figcaption></figure>
+        <figure><a href="assets/cad-bumper.webp"><img src="assets/cad-bumper.webp" alt="圓弧撞擊板背面模型，顯示固定孔和中央凸部" loading="lazy"></a><figcaption><strong>撞擊板背面</strong>圓弧結構、固定孔和內側凸部。</figcaption></figure>
+      </div>
+      <h3 class="subheading">裝配實拍</h3>
+      <div class="gallery photos">
+        <figure><a href="assets/labeled-internals.webp"><img src="assets/labeled-internals.webp" alt="拆蓋整機照片，標註風扇、TT 馬達、Nano、HC-06、繼電器與水箱" loading="lazy"></a><figcaption><strong>零件位置</strong>兩側輪組、中間風扇，水箱與電池盒留在底盤內。</figcaption></figure>
+        <figure><a href="assets/bumper-springs.webp"><img src="assets/bumper-springs.webp" alt="前撞擊機構內側與兩支復位彈簧特寫" loading="lazy"></a><figcaption><strong>撞擊板內側</strong>碰撞後由彈簧復位，中央接到微動開關機構。</figcaption></figure>
+        <figure><a href="assets/sensor-mounted.webp"><img src="assets/sensor-mounted.webp" alt="裝入外殼後的超音波探頭與旁邊的撞擊板" loading="lazy"></a><figcaption><strong>探頭完成試裝</strong>一側超音波的兩個探頭對準外殼開口。</figcaption></figure>
+      </div>
+    </section>
+    <section id="evidence">
+      <h2>實機影片與科展資料</h2>
+      <div class="gallery evidence">
+        <figure class="video-card">
+          <video controls playsinline preload="metadata" poster="assets/floor-run-poster.webp" aria-label="掃拖地機器人在木地板移動和轉向"><source src="assets/floor-run.mp4" type="video/mp4"></video>
+          <figcaption><strong>木地板走位實拍</strong>2025 年 9 月 15 日。可看到裝上頂蓋的機器人在木地板上移動、轉向。</figcaption>
+        </figure>
+        <figure><a href="assets/exhibition.webp"><img src="assets/exhibition.webp" alt="掃拖地機器人實機放置於科展展示板前" loading="lazy"></a><figcaption><strong>科展展出</strong>展板展示零件配置、系統接線、機構模型和行走測試。</figcaption></figure>
+      </div>
+      <div class="report-link"><div><strong>科展作品說明書</strong><p>含接線圖、零件、機構設計與直行、左右轉、迴轉的實測照片。</p></div><a href="assets/science-fair-report.pdf">開啟完整 PDF</a></div>
+      <h3 id="diary" class="subheading">原始研究日誌</h3>
+      <ul class="diary-links">
+        <li><a href="assets/diary-1.webp">封面與研究期間</a></li>
+        <li><a href="assets/diary-2.webp">2024.10　避障自走車</a></li>
+        <li><a href="assets/diary-3.webp">2024.11　掃地機器人原型</a></li>
+        <li><a href="assets/diary-4.webp">2024.12　2 號掃地測試</a></li>
+        <li><a href="assets/diary-5.webp">2025.01　3 號底座建模</a></li>
+        <li><a href="assets/diary-6.webp">2025.02　3 號整合測試</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>
