@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ESP32 動物攝影機開發日誌｜MOMO Engineering Lab</title><style>
+:root{color-scheme:dark;--bg:#0a141d;--panel:#10212d;--line:#2e4855;--ink:#edf6f7;--soft:#b8cbd2;--mint:#8be7d8;--amber:#f3bc82}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,"Microsoft JhengHei",sans-serif;line-height:1.78}a{color:var(--mint);text-underline-offset:.22em}p{margin:.4rem 0 1rem}figure{margin:0}img,video{display:block;width:100%;height:auto}h1,h2,h3,h4{line-height:1.3;margin:0 0 .65em}h2{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.028em}h3{font-size:1.25rem}h4{font-size:1.02rem}.wrap{max-width:1140px;padding-inline:28px;margin:auto}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button,summary{font:inherit}button{color:inherit}.bar{border-bottom:1px solid var(--line);background:#09131de8;position:sticky;top:0;z-index:1;backdrop-filter:blur(10px)}.bar .wrap{min-height:63px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:.96rem;color:var(--ink);text-decoration:none;letter-spacing:.055em}.brand b{color:var(--mint)}.bar nav{display:flex;gap:18px;align-items:center}.bar nav a{color:var(--soft);font-size:.9rem;text-decoration:none}.bar nav a:hover{color:var(--mint)}
+.hero{min-height:500px;display:flex;align-items:flex-end;background:linear-gradient(90deg,#09141cf4 0%,#09141caa 41%,#09141c20 83%),linear-gradient(0deg,#0a141d 1%,transparent 57%),url("assets/front.webp") 50% 55% / cover;border-bottom:1px solid var(--line)}.hero .wrap{width:100%;padding-block:132px 47px}.eyebrow{font-size:.9rem;font-weight:720;letter-spacing:.15em;color:var(--mint);margin:0 0 .9rem}.hero h1{font-size:clamp(2.5rem,7vw,5.35rem);letter-spacing:-.055em;max-width:820px;margin:0 0 .18em}.hero h1 span{display:block;color:var(--mint);font-size:.58em;font-weight:650;letter-spacing:.01em;margin-top:.2em}.hero p:last-child{max-width:570px;font-size:clamp(1rem,1.65vw,1.16rem);margin-top:1rem;color:#d6e6e9}.meta{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--soft);padding-block:20px;border-bottom:1px solid var(--line);font-size:.9rem}.meta span+span{padding-left:18px;border-left:1px solid var(--line)}
+section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:780px;color:var(--soft)}.source{font-size:.875rem;color:var(--soft);margin-top:.72rem}.source a{color:#9cddd7}.notice{background:#17252c;border-left:3px solid var(--amber);padding:15px 20px;margin:18px 0 0;color:#e8edee}.notice p{margin:0}.timeline{list-style:none;margin:1.55rem 0 0;padding:0}.timeline li{display:grid;grid-template-columns:10rem 1fr;column-gap:24px;padding:13px 0;border-top:1px solid var(--line)}.timeline time,.timeline .when{color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums}.timeline li p{margin:.15rem 0;color:var(--soft)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0;margin:21px 0;list-style:none}.flow li{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.flow strong{display:block;color:var(--mint);margin-bottom:4px}.flow span{display:block;color:var(--soft);font-size:.92rem}.failure-stack{display:grid;gap:11px;margin-top:19px}.case{border:1px solid var(--line);background:var(--panel);border-radius:9px}.case summary{padding:14px 17px;cursor:pointer;font-weight:720;color:var(--ink)}.case summary::marker{color:var(--mint)}.case[open] summary{border-bottom:1px solid var(--line)}.case-body{padding:14px 18px 17px}.case-body dl{margin:0;display:grid;grid-template-columns:6.5rem 1fr;gap:7px 15px}.case-body dt{font-weight:650;color:var(--mint)}.case-body dd{margin:0}.case-body p:last-child{margin-bottom:0}.pill{margin-left:.6rem;font-size:.78rem;padding:.08rem .48rem;border:1px solid #52645e;border-radius:999px;color:#c5e3dc;white-space:nowrap}.pill.check{color:#f3cb9e;border-color:#78634d}.evidence-grid,.attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:21px}.evidence-grid figure{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.evidence-grid img{aspect-ratio:1.5;object-fit:contain;background:#07131d}.evidence-grid figcaption{padding:12px 15px;color:var(--soft);font-size:.9rem}
+.graph{padding:19px;margin-block:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.graph h3{margin:0 0 .3rem}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);margin:.3rem 0 1.1rem}.legend span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.5em;background:var(--mint)}.legend span:nth-child(2)::before{background:var(--amber)}.legend span:nth-child(3)::before{display:none}.cluster{display:grid;grid-template-columns:3rem 1fr;gap:6px 13px;margin:.8rem 0;align-items:center}.cluster strong{grid-row:span 2}.track{display:flex;align-items:center;gap:.5rem;font-size:.84rem;line-height:1.18}.track i{width:calc(var(--v) * 1%);height:9px;display:block;background:var(--mint);border-radius:2px}.track:last-child i{background:var(--amber)}
+.scrolltable{overflow-x:auto}.forces{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.forces caption{text-align:left;font-weight:700;margin-bottom:10px}.forces th,.forces td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:right}.forces th:first-child{text-align:left}.forces thead{background:#192e3b;color:var(--mint)}.forces tbody tr:nth-child(2n){background:#10212c}
+.video-wrap{max-width:920px;margin-top:20px}.video-wrap video{background:black;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px}.video-caption{margin-top:.65rem;color:var(--soft)}.attachments{grid-template-columns:repeat(3,minmax(0,1fr))}.attachment{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:19px;display:flex;flex-direction:column}.attachment p{color:var(--soft);margin-bottom:1rem}.attachment .links{display:flex;flex-wrap:wrap;gap:9px 13px;margin-top:auto}.attachment h3{font-size:1.09rem}.labelline{color:var(--mint);font-size:.8rem;font-weight:700;margin-bottom:.5rem}.checklist{padding-left:1.25em}.checklist li+li{margin-top:.5rem}footer{padding:26px 0;color:var(--soft);font-size:.9rem}
+@media(max-width:780px){.flow,.attachments{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:440px}}
+@media(max-width:570px){html{scroll-padding-top:96px}.wrap{padding-inline:17px}.bar .wrap{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:9px}.bar nav{width:100%;justify-content:space-between;gap:7px}.meta span+span{padding-left:0;border-left:0}.hero{min-height:365px;background-position:54% 50%}.hero .wrap{padding-block:80px 23px}.evidence-grid,.attachments{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:3px}.case-body dl{grid-template-columns:1fr;gap:3px}.case-body dd+dt{margin-top:.6rem}.pill{margin-left:.4rem}.forces th,.forces td{padding-inline:7px}section{padding-block:32px}.flow li{padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light;--ink:#132332;--soft:#334958;--line:#aabdc9;--panel:#f1f5f6;--mint:#115c53;--amber:#8a4d13;--bg:#fff}body{background:#fff}.bar{position:static;background:#fff}.hero{background:none;min-height:auto}.hero .wrap{padding-block:24px}.hero p:last-child,.notice{color:var(--ink)}section{padding-block:20px}video{display:none}}
+.hero{background-position:50% 47%}.hero .wrap{padding-block:122px 50px}
+.photo-grid,.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.photo-grid figure,.video-grid figure{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.photo-grid img,.video-grid video{aspect-ratio:16/10;object-fit:cover;background:#07131d}
+.photo-grid figure:first-child img{object-position:50% 46%}
+.photo-grid figcaption,.video-grid figcaption{padding:11px 12px;color:var(--soft);font-size:.9rem}
+.video-grid figcaption span,.video-grid figcaption strong{display:block}.video-grid figcaption strong{color:var(--ink)}
+.video-grid video{object-fit:contain}.attachments{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cad img{aspect-ratio:16/9}.subheading{margin-top:1.65rem}.case code{color:var(--mint);overflow-wrap:anywhere}
+@media(max-width:740px){.photo-grid,.video-grid{grid-template-columns:1fr 1fr}.hero .wrap{padding-block:95px 28px}}
+@media(max-width:540px){.photo-grid,.video-grid,.attachments{grid-template-columns:1fr}.photo-grid img,.video-grid video{aspect-ratio:16/9}}
+.hero{background-position:50% 55%}.hero p:last-child{max-width:535px}.hero h1 span{color:#a9f4e7}
+.photo-grid figure:first-child img{object-position:50% 54%}
+.diag-table td,.diag-table th{text-align:left}.diag-table td:nth-child(2){white-space:nowrap}
+.video-grid figcaption small{display:block;color:var(--soft);overflow-wrap:anywhere;margin:.36rem 0}.video-grid figcaption small span{display:inline}.video-grid figcaption a{display:inline-block;margin-top:.28rem}
+.night{max-width:900px;margin:18px auto 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.night figcaption{padding:12px 16px;color:var(--soft);font-size:.9rem}.night a{display:block}.night a:focus-visible{outline-offset:-3px}
+#case-file .attachment{max-width:820px}
+</style><link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+  <nav aria-label="日誌章節"><a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">系統</a><a href="#photos">實拍</a><a href="#recordings">錄影</a><a href="#case-file">外殼</a></nav>
+<div class="mv-place" data-visitor-page="camera" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">ESP32-CAM · 開發日誌</p>
+  <h1>ESP32 動物攝影機<span>從反覆誤觸到拍下夜間訪客</span></h1>
+  <p>想看看夜裡有哪些動物會來，我把動作偵測、補光和 SD 錄影裝進一個盒子。第一台拍到動物後，我做了第二台，才發現「能開機、能校時」和「真的有影片」是幾件不同的事。</p>
+</div></div>
+<main class="wrap">
+  <div class="meta"><span>ESP32-CAM · OV2640</span><span>RCWL-0516 微波雷達</span><span>microSD · AVI · 事件紀錄</span></div>
+  <section id="timeline">
+    <h2>從感測到夜拍</h2>
+    <ol class="timeline">
+      <li><time datetime="2026-10-14">2026.10.14</time><div><strong>IR-08H 原型與 SD 診斷</strong><p>先用紅外線感測器觸發錄影，設定偵測後延長錄影 40 秒。測試時遇到 <code>mount_to_vfs failed</code>，以白燈閃爍次數追蹤開機狀態。恢復讀寫後改用 RCWL-0516 雷達。</p></div></li>
+      <li><time datetime="2026-10-15">2026.10.15</time><div><strong>紅色外殼裝機</strong><p>把鏡頭、白燈和電源開關集中在正面，頂蓋保留通風開孔。</p></div></li>
+      <li><time datetime="2026-10-16">2026.10.16</time><div><strong>V4.0.1 精簡電路，保留手機校時</strong><p>移除外接電壓偵測。開機由手機校時，校時後關閉 Wi-Fi，再用 SD 卡獨立錄影。</p></div></li>
+      <li><time datetime="2026-10-17">2026.10.17</time><div><strong>CAM01 拍到動物，CAM02 開始分段除錯</strong><p>我回放 CAM01 在夜間拍到的動物。CAM02 開機閃 5 下並發熱，重新燒錄後完成手機校時，錄影測試的影格數是 0。</p></div></li>
+      <li><time datetime="2026-11-04">2026.11.04</time><div><strong>以 CAM01 的 V4.0.3 作為復原基準</strong><p>我把第一台的鏡頭接到新 ESP32-CAM 上，並以 CAM01 的 V4.0.3 作為復原基準。</p></div></li>
+      <li><time datetime="2026-11-06">2026.11.06</time><div><strong>兩台紅色外殼實機合照</strong><p>對照前置鏡頭、開關、頂蓋和固定方式。</p></div></li>
+    </ol>
+  </section>
+  <section id="problems">
+    <h2>踩過的雷與改法</h2>
+    <div class="failure-stack">
+      <details class="case" open><summary>換掉紅外線後，雷達又會隔牆觸發</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>我用 IR-08H 測試時，在鏡頭前沒有動物的情況也觸發錄影。換上 RCWL-0516 後，雷達隔著塑膠面板就能感應，測試中也感應到了牆後的移動。</dd>
+        <dt>改法</dt><dd>把雷達和鏡頭都朝前，在外殼上保留完整的塑膠感測面。V4.0.4 開機讓雷達暖機 10 秒，訊號持續至少 100 毫秒才觸發。</dd>
+        <dt>經驗</dt><dd>我從雷達擺位調整感測範圍，並用程式濾掉短脈衝，減少鏡頭外側動線造成的觸發。</dd>
+      </dl></div></details>
+      <details class="case"><summary>插入 microSD 後，白燈閃 4 下</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>序列視窗顯示 <code>mount_to_vfs failed</code>，白燈閃 4 下。10 月 14 日重測時，我看到白燈閃 2 下，SD 恢復初始化與讀寫。</dd>
+        <dt>改法</dt><dd>V4.0.4 把相機初始化和 SD 掛載分開。相機先啟動，之後才以 1-bit 模式掛載 SD，先試 10 MHz，失敗再以 5 MHz 重試。</dd>
+        <dt>判讀</dt><dd>我在 V4.0.4 用閃 4 下辨識掛載失敗，用開機閃 2 下辨識校時完成與待命，再透過檔案回放檢查錄影。</dd>
+      </dl></div></details>
+      <details class="case"><summary>CAM02 通電閃 5 下，整板發燙</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>CAM02 通電後白燈閃 5 下，板子很快發熱，我立即斷電。燒錄時也遇到 <code>No serial data received</code>。</dd>
+        <dt>怎麼查</dt><dd>我保留相機和 SD 初始化的序列輸出。V4.0.4 採單畫格緩衝時，輸出為 <code>PSRAM=YES</code>、<code>XCLK=20 MHz</code> 和 <code>0x00000106</code>，白燈閃 5 下對應相機初始化失敗。</dd>
+        <dt>進度</dt><dd>我重新燒錄後啟動 CAM02，手機校時成功，接著進入錄影和寫入測試。</dd>
+      </dl></div></details>
+      <details class="case"><summary>手機已校時，錄影卻只留下 0 幀</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>CAM02 完成校時後，錄影測試出現白燈閃 9 下。V4.0.4 將 AVI 建檔失敗和影格處理失敗設成同一個閃燈碼。</dd>
+        <dt>改法</dt><dd>V4.0.4.1 加上開機取幀檢查與 SD 讀寫測試，並為畫格格式、尺寸、JPEG 標頭及 AVI 寫入配置不同錯誤碼。</dd>
+        <dt>測試結果</dt><dd>我在 CAM02 的 V4.0.6 軟體 JPEG 分支執行開機測錄，序列輸出為 <code>frames=0</code>，白燈閃 13 下。</dd>
+      </dl></div></details>
+      <details class="case"><summary>鏡頭裝上去後，畫面方向和時間要一起處理</summary><div class="case-body"><dl>
+        <dt>使用情境</dt><dd>開機後要把檔案對到實際的夜間時間，鏡頭固定方向也要配合外殼。</dd>
+        <dt>改法</dt><dd>開機讓手機進入臨時校時頁，寫入時間後關閉 Wi-Fi。再由相機翻轉畫面 180°，在 AVI 檔名加入機號、日期時間與序號。</dd>
+        <dt>使用結果</dt><dd>回放畫面旁可見一批 <code>CAM01_20261017_…</code> 檔案。錄影分段後可以依時間找到動物出現的片段。</dd>
+      </dl></div></details>
+    </div>
+  </section>
+  <section id="system">
+    <h2>一次觸發，怎麼變成影片</h2>
+    <ol class="flow">
+      <li><strong>動作偵測</strong><span>RCWL-0516 感應移動，通過訊號持續時間檢查後開始錄影。</span></li>
+      <li><strong>漸進補光</strong><span>白燈逐步亮起，保留暗處畫面。CAM01 留存的 V4.0.3 設為 20 秒升到 50%。</span></li>
+      <li><strong>擷取與寫入</strong><span>CAM01 用 OV2640 擷取 800×600 JPEG，連續寫成 AVI 並記下事件。</span></li>
+      <li><strong>延續錄影</strong><span>收到新的有效動作時更新結束時間，最後一次觸發後再錄 40 秒。</span></li>
+    </ol>
+    <h3>把閃燈和故障階段對上</h3>
+    <div class="scrolltable">
+      <table class="forces diag-table">
+        <thead><tr><th scope="col">版本</th><th scope="col">閃燈</th><th scope="col">對應狀態</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">V4.0.4</th><td>4</td><td>microSD 掛載失敗</td></tr>
+          <tr><th scope="row">V4.0.4</th><td>5</td><td>相機初始化失敗</td></tr>
+          <tr><th scope="row">V4.0.4</th><td>9</td><td>AVI 建檔或影格處理／寫入失敗</td></tr>
+          <tr><th scope="row">V4.0.4.1</th><td>6／8</td><td>開機測試的 JPEG 驗證失敗／SD 讀寫驗證失敗</td></tr>
+          <tr><th scope="row">V4.0.4.1</th><td>9–14</td><td>依序為 AVI 建檔、非 JPEG、尺寸錯、標頭異常、寫入失敗、連續取幀失敗</td></tr>
+          <tr><th scope="row">V4.0.6</th><td>13</td><td>畫格轉成 JPEG 或寫入 AVI 失敗</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="photos">
+    <h2>實機與夜間回放</h2>
+    <figure class="night"><a href="assets/night.webp"><img src="assets/night.webp" alt="電腦上播放 CAM01 夜間影像，畫面中有動物經過，左側為日期時間檔名清單" loading="lazy"></a><figcaption>10 月 17 日｜CAM01 夜間影片回放與事件檔案。點圖片可看大圖。</figcaption></figure>
+    <div class="photo-grid">
+      <figure><img src="assets/front.webp" alt="紅色機殼前端的開關、ESP32-CAM 與白燈" loading="lazy"><figcaption>10 月 15 日｜前置鏡頭、白燈和開關。</figcaption></figure>
+      <figure><img src="assets/printing.webp" alt="3D 列印機正製作紅色外殼與上蓋" loading="lazy"><figcaption>10 月 17 日｜外殼與頂蓋列印中。</figcaption></figure>
+      <figure><img src="assets/pair.webp" alt="兩台紅色動物攝影機上下堆放" loading="lazy"><figcaption>11 月 6 日｜兩台裝殼實機合照。</figcaption></figure>
+    </div>
+  </section>
+  <section id="recordings">
+    <h2>CAM01 原始錄影</h2>
+    <p class="lede">六段由 CAM01 寫入 microSD 的實際錄影，依檔名時間排列。全段轉成 MP4，保留 800 × 600 尺寸。</p>
+    <div class="video-grid">
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261016_231836_00012.webp" aria-label="CAM01 10.16 23:18:36 錄影"><source src="assets/clips/CAM01_20261016_231836_00012.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-16T23:18:36">10.16 23:18:36</time></strong><span>1:00 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261016_231836_00012.AVI</span></small><a href="assets/clips/CAM01_20261016_231836_00012.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261017_031814_00029.webp" aria-label="CAM01 10.17 03:18:14 錄影"><source src="assets/clips/CAM01_20261017_031814_00029.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-17T03:18:14">10.17 03:18:14</time></strong><span>1:00 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261017_031814_00029.AVI</span></small><a href="assets/clips/CAM01_20261017_031814_00029.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261018_151259_00011.webp" aria-label="CAM01 10.18 15:12:59 錄影"><source src="assets/clips/CAM01_20261018_151259_00011.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-18T15:12:59">10.18 15:12:59</time></strong><span>0:50 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261018_151259_00011.AVI</span></small><a href="assets/clips/CAM01_20261018_151259_00011.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261018_234942_00028.webp" aria-label="CAM01 10.18 23:49:42 錄影"><source src="assets/clips/CAM01_20261018_234942_00028.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-18T23:49:42">10.18 23:49:42</time></strong><span>1:00 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261018_234942_00028.AVI</span></small><a href="assets/clips/CAM01_20261018_234942_00028.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261019_200114_00023.webp" aria-label="CAM01 10.19 20:01:14 錄影"><source src="assets/clips/CAM01_20261019_200114_00023.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-19T20:01:14">10.19 20:01:14</time></strong><span>1:00 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261019_200114_00023.AVI</span></small><a href="assets/clips/CAM01_20261019_200114_00023.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="assets/clips/CAM01_20261020_034759_00049.webp" aria-label="CAM01 10.20 03:47:59 錄影"><source src="assets/clips/CAM01_20261020_034759_00049.mp4" type="video/mp4"></video>
+        <figcaption><strong>CAM01 · <time datetime="2026-10-20T03:47:59">10.20 03:47:59</time></strong><span>1:00 · 800 × 600</span><small>原檔 <span lang="en">CAM01_20261020_034759_00049.AVI</span></small><a href="assets/clips/CAM01_20261020_034759_00049.mp4" download>下載 MP4</a></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="case-file">
+    <h2>V3 前向雷達外殼</h2>
+    <article class="attachment">
+      <h3>底座、頂蓋與 OpenSCAD 原始檔</h3>
+      <p>V3 CAD 底座標稱 160 × 95 × 57 mm，另有 3 mm 頂蓋。鏡頭板往前看，雷達板直立在前方塑膠面板後，兩塊板都由上方插入導軌。壓縮包收錄可修改的 OpenSCAD 檔，以及底座和頂蓋 STL。</p>
+      <div class="links"><a href="assets/animal_camera_case_v3_radar_front.7z" download>下載 V3 外殼設計</a></div>
+    </article>
+  </section>
+</main>
+<footer><div class="wrap"><a href="../index.html#projects">返回作品集</a> · <a href="../momo/index.html">MOMO 桌面電子寵物開發日誌</a></div></footer>
+</body>
+</html>
