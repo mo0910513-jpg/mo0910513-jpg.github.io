@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="從 CVAT 標註、YOLO 類別漏訓到 Tkinter 推論介面的開發日誌。">
+  <title>MOMO Vision Studio 1.1開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero h1 { font-size: clamp(2.45rem, 5.5vw, 4.15rem); overflow-wrap: anywhere; }
+    .phase { color: var(--mint); font-weight: 700; }
+    .metric-card { padding: clamp(17px, 4vw, 34px); background: linear-gradient(135deg, #193743, #10212d 75%); }
+    .metric-card h2 { font-size: 1.24rem; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 0; }
+    .metrics div { padding: 10px 12px; border-top: 1px solid var(--line); }
+    .metrics dt { color: var(--soft); font-size: .88rem; }
+    .metrics dd { margin: 0; color: var(--mint); font-size: clamp(1.45rem, 4vw, 2.2rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
+    .media img { object-fit: contain; }
+    @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">辨識流程</a><a href="#results">驗證</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="vision" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">Python · Tkinter · CVAT · YOLO</p>
+      <h1>MOMO Vision Studio 1.1<span>從類別漏訓到看懂驗證結果</span></h1>
+      <p>我從影片擷取影格，在 CVAT 標出目標、A 點和障礙物，再把 YOLO 模型接進 Tkinter 介面。第一版只訓練了介面按鈕。我重新核對類別名單，讓第二輪驗證納入目標與 A 點。</p>
+    </div>
+    <figure>
+      <div class="metric-card">
+        <h2>第二輪 YOLO 驗證</h2>
+        <dl class="metrics">
+          <div><dt>mAP@50</dt><dd>77.7%</dd></div>
+          <div><dt>mAP@50–95</dt><dd>53.5%</dd></div>
+          <div><dt>Precision</dt><dd>58.6%</dd></div>
+          <div><dt>Recall</dt><dd>84.4%</dd></div>
+        </dl>
+      </div>
+      <figcaption>我用 RTX 4060 跑完第二輪訓練，20 個 epochs 共 84 分鐘。上方是 2026 年 11 月 26 日的驗證集成績。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>CVAT 標註</span><span>YOLO 自訂類別</span><span>Tkinter 推論介面</span></div>
+    <section id="timeline">
+      <h2>從影片標註到本機預覽</h2>
+      <ol class="timeline">
+        <li><time datetime="2026-11-25">11.25</time><div><strong>擷取影格、建立標註</strong><p>我將 246 張影像送入 CVAT，用矩形框標記物件，再整理成 YOLO 訓練資料。</p></div></li>
+        <li><time datetime="2026-11-26">11.26</time><div><strong>核對類別，完成第二輪訓練</strong><p>我比對原始標註和初版類別，找出被漏掉的目標與 A 點。第二輪報表列出這兩類。</p></div></li>
+        <li><time datetime="2026-11-26">11.26</time><div><strong>把模型接進自訂介面</strong><p>我在介面加入模型載入、影像來源選擇、信心門檻與辨識框，再用方向鍵調整預覽、用準心指定位置。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>CVAT 有標，初版訓練卻漏掉目標與 A 點</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>初版的訓練名單是 <code>start</code>、<code>cancel</code>、<code>exit</code>。我在原始標註中數到 83 個目標、40 個 A 點。</dd>
+            <dt>改法</dt><dd>我逐項比對原始標籤和訓練名單，重新訓練後用驗證報表的類別欄檢查結果。</dd>
+            <dt>結果</dt><dd>第二輪驗證報表列出 <code>target</code> 和 <code>point_a</code>。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>第二輪驗證集的類別分布</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>第二輪驗證集有 26 張影像、27 筆標註。<code>start</code> 的樣本數是 0，報表沒有列出石頭和建築物障礙。</dd>
+            <dt>改法</dt><dd>我把原始標註和驗證報表逐類比對。原始資料裡有 105 個石頭標註，建築物標註為 0。</dd>
+            <dt>結果</dt><dd>我用這一輪報表檢查 <code>cancel</code>、<code>exit</code>、<code>target</code> 和 <code>point_a</code> 的驗證結果。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>用準心選擇辨識目標</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>初版在畫面上為每個偵測結果畫框，我操作時缺少指定單一目標的入口。</dd>
+            <dt>改法</dt><dd>我在預覽畫面加上準心和右鍵標記，讓我先調整視角，再指定畫面上的位置。</dd>
+            <dt>結果</dt><dd>我可以在本機預覽上調整畫面、看辨識框，並用右鍵標記目標。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>影格如何進到辨識介面</h2>
+      <ol class="flow">
+        <li><strong>擷取影格</strong><span>從測試影片保留要標註的畫面。</span></li>
+        <li><strong>CVAT 標註</strong><span>框選物件，逐張檢查標籤名稱。</span></li>
+        <li><strong>訓練與驗證</strong><span>用 YOLO 訓練權重，再看每類有多少驗證樣本。</span></li>
+        <li><strong>Tkinter 預覽</strong><span>選擇模型與來源，調整信心門檻並檢視辨識框。</span></li>
+      </ol>
+    </section>
+    <section id="results">
+      <h2>第二輪驗證涵蓋哪些類別</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">類別</th><th scope="col">驗證報表所見</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">目標、A 點</th><td><code>target</code>、<code>point_a</code> 均有驗證樣本。</td></tr>
+            <tr><th scope="row">介面按鈕</th><td><code>cancel</code>、<code>exit</code> 有驗證樣本，<code>start</code> 當次為零。</td></tr>
+            <tr><th scope="row">石頭、建築物</th><td>當次報表未列出這兩個障礙類別。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>

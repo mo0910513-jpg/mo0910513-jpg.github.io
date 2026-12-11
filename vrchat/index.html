@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="原創精靈角色從 Blender 耳飾權重除錯到 Unity 匯入及 VRChat 進房測試。">
+  <title>VRChat 角色製作開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .earring-shots img { aspect-ratio: 3 / 2; }
+    .unity-shots img { aspect-ratio: 2.24; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero h1 { font-size: clamp(2.45rem, 5.5vw, 4.15rem); overflow-wrap: anywhere; }
+    .phase { color: var(--mint); font-weight: 700; }
+    .metric-card { padding: clamp(17px, 4vw, 34px); background: linear-gradient(135deg, #193743, #10212d 75%); }
+    .metric-card h2 { font-size: 1.24rem; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 0; }
+    .metrics div { padding: 10px 12px; border-top: 1px solid var(--line); }
+    .metrics dt { color: var(--soft); font-size: .88rem; }
+    .metrics dd { margin: 0; color: var(--mint); font-size: clamp(1.45rem, 4vw, 2.2rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
+    .media img { object-fit: contain; }
+    @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">製作流程</a><a href="#results">成果</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="vrchat" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">Blender · FBX · Unity</p>
+      <h1>VRChat 角色製作<span>從耳飾權重到進房測試</span></h1>
+      <p>我把原創精靈角色從 Blender 模型做進 VRChat。耳飾拆成多節骨骼後，轉一側時會帶動另一側，局部網格也跟著偏移。我逐段檢查頂點群組和骨骼位置，找出跟錯骨頭的部位。</p>
+    </div>
+    <figure>
+      <a href="assets/blender-model.webp"><img src="assets/blender-model.webp" alt="Blender 視窗中的原創精靈角色，帶有耳飾、寬袖與分片裙擺" width="1400" height="788" fetchpriority="high"></a>
+      <figcaption>Blender 裡的角色模型，可看見耳飾、寬袖與裙擺的造型。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>原創角色</span><span>骨骼階層 · 頂點權重</span><span>VRChat Build &amp; Test</span></div>
+    <section id="timeline">
+      <h2>從原創模型到 VRChat 角色</h2>
+      <ol class="timeline">
+        <li><time datetime="2026-11-28">11.28</time><div><strong>先讓基礎角色能動、能進房</strong><p>我在 Blender 綁定角色，將 FBX 匯入 Unity，並在 VRChat 測試場景操作角色。</p></div></li>
+        <li><time datetime="2026-11-29">11.29</time><div><strong>拆開查耳飾的左右權重</strong><p>我分開轉動內外側耳飾，看到部分頂點跟錯側後，逐段比對它們綁定的骨骼。</p></div></li>
+        <li><span class="phase">耳飾鏡像</span><div><strong>先完成一側骨鏈，再校對鏡像</strong><p>我先調整右側多節骨骼，再鏡像到左側，逐節校正群組和骨骼位置。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>轉一側耳飾，另一側也跟著動</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我逐側轉動時，發現外側耳飾的左右群組對調，內側耳飾也跟錯側。</dd>
+            <dt>改法</dt><dd>我從實際頂點核對群組，依 <code>.R</code> 和 <code>.L</code> 找到左右骨骼。修正外側群組後，我再逐側轉動測試。</dd>
+            <dt>結果</dt><dd>我修正外側群組後重新測試，再檢查內側偏移的頂點權重和骨骼位置。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>耳飾跟對一部分，轉起來還是會偏</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我在內側耳飾的同一段頂點上，找到頭部、頸部扭轉骨和肩部的權重。</dd>
+            <dt>改法</dt><dd>我選出耳飾中段的頂點，清除原有群組，再指派到右側第二節耳飾骨。</dd>
+            <dt>結果</dt><dd>我查到中段頂點只屬於 <code>Earring_02.R</code>，權重為 1.000。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>鏡像後的骨骼反向與偏移</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我把骨鏈鏡像到左側時，看見骨骼方向反轉，接合位置也出現偏移與重疊。</dd>
+            <dt>改法</dt><dd>我以右側骨鏈為基準，逐節比對左側的骨骼位置、父子關係與頂點權重。</dd>
+            <dt>結果</dt><dd>我完成兩側多節耳飾骨架，並校正左側鏡像位置。</dd>
+          </dl></div>
+        </details>
+      </div>
+      <div class="gallery cad earring-shots">
+        <figure>
+          <a href="assets/blender-earring-names.webp" aria-label="查看右側耳飾骨骼命名原圖"><img src="assets/blender-earring-names.webp" alt="Blender 正面透視畫面，右側耳飾骨骼的命名欄顯示 Earring_01.R" width="1110" height="792" loading="lazy"></a>
+          <figcaption><strong>右側耳飾骨骼命名</strong>正面同時看見兩側耳飾。用 <code>Earring_01.R</code> 核對角色右側的第一節耳飾骨及其對應群組。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/blender-inner-earring.webp" aria-label="查看左側內耳飾的骨鏈原圖"><img src="assets/blender-inner-earring.webp" alt="Blender 的耳飾骨鏈特寫，屬性面板選中 EarringInner_01.L" width="1737" height="1037" loading="lazy"></a>
+          <figcaption><strong>左側內耳飾的骨鏈</strong>選取 <code>EarringInner_01.L</code>，放大核對根節與下方各節相對於耳飾網格的位置。</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="system">
+      <h2>Blender 到 Unity 的製作流程</h2>
+      <ol class="flow">
+        <li><strong>建模</strong><span>整理角色本體、衣物與飾件。</span></li>
+        <li><strong>骨骼和權重</strong><span>設置父子階層，分段檢查網格跟隨。</span></li>
+        <li><strong>FBX 匯出</strong><span>把網格和骨架帶入 Unity，檢查 Humanoid 骨骼映射。</span></li>
+        <li><strong>進房測試</strong><span>設定 VRChat Avatar 視點，進行 Build &amp; Test。</span></li>
+      </ol>
+      <div class="gallery cad unity-shots">
+        <figure>
+          <a href="assets/unity-humanoid-mapping.webp" aria-label="查看 Unity Humanoid 骨骼映射原圖"><img src="assets/unity-humanoid-mapping.webp" alt="Unity Avatar Configuration 的 T 姿勢角色，右側 Mapping 面板顯示綠色人體骨骼與對應欄位" width="2048" height="929" loading="lazy"></a>
+          <figcaption><strong>Unity Humanoid 骨骼映射</strong>FBX 匯入後，在 Avatar Configuration 用 T 姿勢檢查軀幹、手臂和腿部的骨骼對應。</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/unity-avatar-view-position.webp" aria-label="查看 VRChat Avatar 第一人稱視點設定原圖"><img src="assets/unity-avatar-view-position.webp" alt="Unity 顯示角色臉部與眼睛附近的白色視點標記，右側 Avatar Descriptor 展開 View Position" width="1716" height="753" loading="lazy"></a>
+          <figcaption><strong>VRChat Avatar 第一人稱視點</strong>在 VRC Avatar Descriptor 的 View Position 調整視點，對照場景中的白色標記確認在角色臉部的位置。</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="results">
+      <h2>角色進房測試</h2>
+      <div class="gallery media">
+        <figure>
+          <a href="assets/unity-rig.webp"><img src="assets/unity-rig.webp" alt="左側螢幕顯示精靈角色設計圖，右側 Unity 顯示角色 T 姿勢及綠色骨架" width="864" height="590" loading="lazy"></a>
+          <figcaption><strong>角色設計圖與 Unity 骨架</strong>設計圖擺在一旁對照，右側顯示 FBX 匯入後的角色和骨架。</figcaption>
+        </figure>
+        <div>
+          <h3>已進入 VRChat 測試場景</h3>
+          <p>我用 Unity 的 Build &amp; Test 把角色帶進 VRChat 測試場景，完成基礎骨骼動作測試。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>
