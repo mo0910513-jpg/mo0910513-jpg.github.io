@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MOMO 桌面電子寵物開發日誌｜MOMO Engineering Lab</title><style>
+:root{color-scheme:dark;--bg:#0a141d;--panel:#10212d;--line:#2e4855;--ink:#edf6f7;--soft:#b8cbd2;--mint:#8be7d8;--amber:#f3bc82}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,"Microsoft JhengHei",sans-serif;line-height:1.78}a{color:var(--mint);text-underline-offset:.22em}p{margin:.4rem 0 1rem}figure{margin:0}img,video{display:block;width:100%;height:auto}h1,h2,h3,h4{line-height:1.3;margin:0 0 .65em}h2{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.028em}h3{font-size:1.25rem}h4{font-size:1.02rem}.wrap{max-width:1140px;padding-inline:28px;margin:auto}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button,summary{font:inherit}button{color:inherit}.bar{border-bottom:1px solid var(--line);background:#09131de8;position:sticky;top:0;z-index:1;backdrop-filter:blur(10px)}.bar .wrap{min-height:63px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:.96rem;color:var(--ink);text-decoration:none;letter-spacing:.055em}.brand b{color:var(--mint)}.bar nav{display:flex;gap:18px;align-items:center}.bar nav a{color:var(--soft);font-size:.9rem;text-decoration:none}.bar nav a:hover{color:var(--mint)}
+.hero{min-height:500px;display:flex;align-items:flex-end;background:linear-gradient(90deg,#09141cf4 0%,#09141caa 41%,#09141c20 83%),linear-gradient(0deg,#0a141d 1%,transparent 57%),url("assets/internals.webp") 50% 55% / cover;border-bottom:1px solid var(--line)}.hero .wrap{width:100%;padding-block:132px 47px}.eyebrow{font-size:.9rem;font-weight:720;letter-spacing:.15em;color:var(--mint);margin:0 0 .9rem}.hero h1{font-size:clamp(2.5rem,7vw,5.35rem);letter-spacing:-.055em;max-width:820px;margin:0 0 .18em}.hero h1 span{display:block;color:var(--mint);font-size:.58em;font-weight:650;letter-spacing:.01em;margin-top:.2em}.hero p:last-child{max-width:570px;font-size:clamp(1rem,1.65vw,1.16rem);margin-top:1rem;color:#d6e6e9}.meta{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--soft);padding-block:20px;border-bottom:1px solid var(--line);font-size:.9rem}.meta span+span{padding-left:18px;border-left:1px solid var(--line)}
+section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:780px;color:var(--soft)}.source{font-size:.875rem;color:var(--soft);margin-top:.72rem}.source a{color:#9cddd7}.notice{background:#17252c;border-left:3px solid var(--amber);padding:15px 20px;margin:18px 0 0;color:#e8edee}.notice p{margin:0}.timeline{list-style:none;margin:1.55rem 0 0;padding:0}.timeline li{display:grid;grid-template-columns:10rem 1fr;column-gap:24px;padding:13px 0;border-top:1px solid var(--line)}.timeline time,.timeline .when{color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums}.timeline li p{margin:.15rem 0;color:var(--soft)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0;margin:21px 0;list-style:none}.flow li{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.flow strong{display:block;color:var(--mint);margin-bottom:4px}.flow span{display:block;color:var(--soft);font-size:.92rem}.failure-stack{display:grid;gap:11px;margin-top:19px}.case{border:1px solid var(--line);background:var(--panel);border-radius:9px}.case summary{padding:14px 17px;cursor:pointer;font-weight:720;color:var(--ink)}.case summary::marker{color:var(--mint)}.case[open] summary{border-bottom:1px solid var(--line)}.case-body{padding:14px 18px 17px}.case-body dl{margin:0;display:grid;grid-template-columns:6.5rem 1fr;gap:7px 15px}.case-body dt{font-weight:650;color:var(--mint)}.case-body dd{margin:0}.case-body p:last-child{margin-bottom:0}.pill{margin-left:.6rem;font-size:.78rem;padding:.08rem .48rem;border:1px solid #52645e;border-radius:999px;color:#c5e3dc;white-space:nowrap}.pill.check{color:#f3cb9e;border-color:#78634d}.evidence-grid,.attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:21px}.evidence-grid figure{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.evidence-grid img{aspect-ratio:1.5;object-fit:contain;background:#07131d}.evidence-grid figcaption{padding:12px 15px;color:var(--soft);font-size:.9rem}
+.graph{padding:19px;margin-block:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.graph h3{margin:0 0 .3rem}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);margin:.3rem 0 1.1rem}.legend span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.5em;background:var(--mint)}.legend span:nth-child(2)::before{background:var(--amber)}.legend span:nth-child(3)::before{display:none}.cluster{display:grid;grid-template-columns:3rem 1fr;gap:6px 13px;margin:.8rem 0;align-items:center}.cluster strong{grid-row:span 2}.track{display:flex;align-items:center;gap:.5rem;font-size:.84rem;line-height:1.18}.track i{width:calc(var(--v) * 1%);height:9px;display:block;background:var(--mint);border-radius:2px}.track:last-child i{background:var(--amber)}
+.scrolltable{overflow-x:auto}.forces{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.forces caption{text-align:left;font-weight:700;margin-bottom:10px}.forces th,.forces td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:right}.forces th:first-child{text-align:left}.forces thead{background:#192e3b;color:var(--mint)}.forces tbody tr:nth-child(2n){background:#10212c}
+.video-wrap{max-width:920px;margin-top:20px}.video-wrap video{background:black;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px}.video-caption{margin-top:.65rem;color:var(--soft)}.attachments{grid-template-columns:repeat(3,minmax(0,1fr))}.attachment{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:19px;display:flex;flex-direction:column}.attachment p{color:var(--soft);margin-bottom:1rem}.attachment .links{display:flex;flex-wrap:wrap;gap:9px 13px;margin-top:auto}.attachment h3{font-size:1.09rem}.labelline{color:var(--mint);font-size:.8rem;font-weight:700;margin-bottom:.5rem}.checklist{padding-left:1.25em}.checklist li+li{margin-top:.5rem}footer{padding:26px 0;color:var(--soft);font-size:.9rem}
+@media(max-width:780px){.flow,.attachments{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:440px}}
+@media(max-width:570px){html{scroll-padding-top:96px}.wrap{padding-inline:17px}.bar .wrap{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:9px}.bar nav{width:100%;justify-content:space-between;gap:7px}.meta span+span{padding-left:0;border-left:0}.hero{min-height:365px;background-position:54% 50%}.hero .wrap{padding-block:80px 23px}.evidence-grid,.attachments{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:3px}.case-body dl{grid-template-columns:1fr;gap:3px}.case-body dd+dt{margin-top:.6rem}.pill{margin-left:.4rem}.forces th,.forces td{padding-inline:7px}section{padding-block:32px}.flow li{padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light;--ink:#132332;--soft:#334958;--line:#aabdc9;--panel:#f1f5f6;--mint:#115c53;--amber:#8a4d13;--bg:#fff}body{background:#fff}.bar{position:static;background:#fff}.hero{background:none;min-height:auto}.hero .wrap{padding-block:24px}.hero p:last-child,.notice{color:var(--ink)}section{padding-block:20px}video{display:none}}
+.hero{background-position:50% 47%}.hero .wrap{padding-block:122px 50px}
+.photo-grid,.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.photo-grid figure,.video-grid figure{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.photo-grid img,.video-grid video{aspect-ratio:16/10;object-fit:cover;background:#07131d}
+.photo-grid figure:first-child img{object-position:50% 46%}
+.photo-grid figcaption,.video-grid figcaption{padding:11px 12px;color:var(--soft);font-size:.9rem}
+.video-grid figcaption span,.video-grid figcaption strong{display:block}.video-grid figcaption strong{color:var(--ink)}
+.video-grid video{object-fit:contain}.attachments{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cad img{aspect-ratio:16/9}.subheading{margin-top:1.65rem}.case code{color:var(--mint);overflow-wrap:anywhere}
+@media(max-width:740px){.photo-grid,.video-grid{grid-template-columns:1fr 1fr}.hero .wrap{padding-block:95px 28px}}
+@media(max-width:540px){.photo-grid,.video-grid,.attachments{grid-template-columns:1fr}.photo-grid img,.video-grid video{aspect-ratio:16/9}}
+</style><link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+  <nav aria-label="日誌章節"><a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#hardware">硬體</a><a href="#media">實拍</a><a href="#packages">附件</a></nav>
+<div class="mv-place" data-visitor-page="momo" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">ESP32 · 開發日誌</p>
+    <h1>MOMO 桌面電子寵物<span>從螢幕花屏到會聽、會跟著傾斜</span></h1>
+    <p>我先讓兩隻眼睛在小螢幕上動起來，再讓它聽見聲音、跟著機身傾斜、靜置時睡著。真正花時間的是把螢幕、麥克風和姿態感測接在一起後，找出哪一段讓整台裝置重啟。</p>
+  </div>
+</div>
+<main class="wrap">
+  <div class="meta"><span>ESP32 DevKit V1</span><span>ILI9341 · INMP441 · MPU6050</span><span>2026 年 9 月至 10 月實作</span></div>
+  <section id="timeline">
+    <h2>開發時序</h2>
+    <ol class="timeline">
+      <li><time datetime="2026-09-03">2026.09.03</time><div><strong>構想桌面電子生物</strong><p>我先構想多面 OLED 裝置，再用單面 TFT 畫兩隻眼睛，加入聲音與姿態互動。</p></div></li>
+      <li><time datetime="2026-09-27">2026.09.27</time><div><strong>先測螢幕，再換姿態感測器</strong><p>雙眼畫面出現條紋和邊緣雜訊。我用 ILI9341 測試圖查顯示區，並把沒有回傳資料的 BNO08X 換成 MPU6050。</p></div></li>
+      <li><time datetime="2026-09-28">2026.09.28</time><div><strong>2.0.4–2.0.7｜修正畫面與重啟</strong><p>我用窄畫布分區繪製，確認橫向 320×240，讓雙眼在開機時顯示。我從序列輸出追到 IMU 讀取，2.0.7 改用軟體 I²C，實機停止當機重啟。</p></div></li>
+      <li><time datetime="2026-09-28">2026.09.28</time><div><strong>2.0.9–2.1.0｜調表情和震動</strong><p>我調整 Roll、Pitch、Yaw 的對應和聲音表情，加入長震、雙震、三震與顫震。</p></div></li>
+      <li><time datetime="2026-10-01">2026.10.01</time><div><strong>裝殼實機</strong><p>我帶淺色外殼原型外拍，螢幕顯示雙眼與狀態介面。</p></div></li>
+      <li><time datetime="2026-10-27">2026.10.27</time><div><strong>補拍外殼、面板與內部線路</strong><p>我拍下外殼、螢幕開口和內部安裝，並整理 V2 外殼的 STEP 與 STL 模型。</p></div></li>
+    </ol>
+  </section>
+  <section id="problems">
+    <h2>踩過的雷與改法</h2>
+    <div class="failure-stack">
+      <details class="case" open><summary>螢幕有畫面，卻有條紋和一截雜訊</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>我的雙眼畫面出現直條紋，螢幕邊緣有雜訊。換成測試圖後，文字和方格能顯示，邊緣還有一截雜訊。</dd>
+        <dt>怎麼排查</dt><dd>我用獨立測試圖確認顯示區和方向，將畫面設定為橫向 320×240，再用 <code>MADCTL=0x48</code> 校正面板方向。</dd>
+        <dt>結果</dt><dd>2.0.4 啟動時印出橫向 320×240 與 <code>MADCTL=0x48</code>，裝殼後雙眼介面正常顯示。</dd>
+      </dl><p class="source"><a href="#media">看兩段螢幕測試</a></p></div></details>
+      <details class="case"><summary>全畫布太大，改成 16 列一組</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>320×240 的 RGB565 全畫布占 153,600 bytes，我在更新畫面前先遇到連續記憶體配置問題。</dd>
+        <dt>改法</dt><dd>我在 2.0.1 把畫布改為 320×16，每區 10,240 bytes。畫面分成 15 區，逐區繪製並送到 TFT。</dd>
+        <dt>結果</dt><dd>2.0.4 開機顯示畫布占 10,240 bytes。我讓同一幀的各區共用一份感測狀態，讓兩隻眼睛使用同一時間的讀值。</dd>
+      </dl></div></details>
+      <details class="case"><summary>BNO08X 一直顯示 <code>bytes=0</code></summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>序列持續印出 <code>BNO bytes=0 good=0 bad=0</code>，Yaw、Pitch、Roll 都停在 0。</dd>
+        <dt>怎麼排查</dt><dd>我檢查 VCC、PS0、PS1、RST 和 SDA/TX 的電位，BNO08X 開機後的接收數為 0。</dd>
+        <dt>改法</dt><dd>我改用 MPU6050，以 <code>Wire.begin(16, 17)</code> 單獨測試，將 SDA 接到 GPIO16、SCL 接到 GPIO17，再把姿態讀值接回表情程式。</dd>
+      </dl></div></details>
+      <details class="case"><summary>看門狗在開機後重啟裝置</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>Arduino-ESP32 3.3.3 上，2.0.5 出現 <code>Interrupt wdt timeout on CPU0</code>。我在 2.0.6 改回舊 I²S 驅動並加上定位輸出，裝置啟動 21 秒後停在 <code>IMU_READ</code>。</dd>
+        <dt>改法</dt><dd>我在 2.0.7 把 MPU6050 的讀取改用軟體 I²C，接腳沿用 SDA16／SCL17。</dd>
+        <dt>結果</dt><dd>2.0.7 實測停止當機重啟，我接著調整姿態軸向、聲音和震動。</dd>
+      </dl></div></details>
+      <details class="case"><summary>眼睛等歸零才動，傾斜時方向也不對</summary><div class="case-body"><dl>
+        <dt>症狀</dt><dd>我開機時先等姿態歸零才顯示雙眼，傾斜測試時發現 Roll、Pitch、Yaw 和螢幕反應方向錯位。</dd>
+        <dt>改法</dt><dd>我讓雙眼開機直接顯示，姿態在背景歸零，並重新調整三軸方向與對應。</dd>
+        <dt>互動</dt><dd>雙眼、音訊波形和科幻狀態文字在螢幕上更新。機身傾斜時眼睛跟隨，搖晃會觸發暈眩表情與震動，靜置則進入睡眠。</dd>
+      </dl></div></details>
+    </div>
+  </section>
+  <section id="hardware">
+    <h2>裝置怎麼動起來</h2>
+    <ul class="flow">
+      <li><strong>ESP32 DevKit V1</strong><span>更新眼睛狀態、處理輸入和觸發回饋。</span></li>
+      <li><strong>ILI9341 TFT</strong><span>2.4 吋橫向 320×240，顯示雙眼、波形與狀態文字。</span></li>
+      <li><strong>INMP441</strong><span>透過 I²S 讀取音訊，讓聲音波形和表情跟著環境變化。</span></li>
+      <li><strong>MPU6050 與震動模組</strong><span>姿態透過 I²C 讀取，傾斜和搖晃可觸發不同反應。</span></li>
+    </ul>
+    <div class="photo-grid">
+      <figure><img src="assets/finished.webp" alt="手持開啟雙眼介面的 MOMO 實機" loading="lazy"><figcaption>10 月 1 日｜裝殼後開機，顯示雙眼與狀態介面。</figcaption></figure>
+      <figure><img src="assets/enclosure.webp" alt="淺藍白色 MOMO 3D 列印外殼與前面板" loading="lazy"><figcaption>10 月 27 日｜外殼正面與螢幕開口。</figcaption></figure>
+      <figure><img src="assets/internals.webp" alt="開殼後的姿態感測板、震動模組與線束" loading="lazy"><figcaption>10 月 27 日｜開殼後的感測板、震動模組與線束。</figcaption></figure>
+    </div>
+    <h3 class="subheading">外殼 V2 的維修設計</h3>
+    <p>我在 V2 CAD 把外形設為 116 × 86 × 80 mm，將螢幕壓框、ESP32 托架、麥克風座和電池門分件。USB、開關和聲孔移到底面，正面留給螢幕。</p>
+    <div class="evidence-grid cad">
+      <figure><img src="assets/cad-layout.webp" alt="CAD 的外殼內部配置圖" loading="lazy"><figcaption>V2 CAD｜板件固定、線束與內部空間配置。</figcaption></figure>
+      <figure><img src="assets/cad-door.webp" alt="CAD 的底部電池門與拆換路徑" loading="lazy"><figcaption>V2 CAD｜獨立電池門和拆換方向。</figcaption></figure>
+    </div>
+  </section>
+  <section id="media">
+    <h2>測試實拍</h2>
+    <div class="video-grid">
+      <figure><video controls playsinline preload="metadata" poster="assets/display-artifacts.webp" aria-label="雙眼畫面條紋實拍"><source src="assets/display-artifacts.mp4" type="video/mp4"></video><figcaption><strong>雙眼畫面出現條紋</strong><span>9 月 27 日 22:25 · 4 秒</span></figcaption></figure>
+      <figure><video controls playsinline preload="metadata" poster="assets/display-pattern.webp" aria-label="ILI9341 測試畫面實拍"><source src="assets/display-pattern.mp4" type="video/mp4"></video><figcaption><strong>切換成 ILI9341 測試圖</strong><span>9 月 27 日 23:26 · 6 秒</span></figcaption></figure>
+      <figure><video controls playsinline preload="metadata" poster="assets/bench-prototype.webp" aria-label="裸機配線與桌上測試實拍"><source src="assets/bench-prototype.mp4" type="video/mp4"></video><figcaption><strong>裸機配線與桌上測試</strong><span>9 月 28 日 09:11 · 7 秒</span></figcaption></figure>
+    </div>
+  </section>
+  <section id="packages">
+    <h2>韌體與外殼檔案</h2>
+    <div class="attachments">
+      <article class="attachment"><h3>ESP32 韌體發行包 v1.0.0</h3><p>含原始碼、PlatformIO 設定、合併 BIN、燒錄說明與測試。這個發行包的硬體配置是 XPT2046 觸控和 BNO08X UART-RVC。</p><div class="links"><a href="assets/downloads/MOMO_DesktopPet_ESP32_v1.0.0_release.7z" download>下載韌體包</a></div></article>
+      <article class="attachment"><h3>V2 機構設計包</h3><p>含整機 STEP、八個列印零件的 STEP／STL、裝配圖和空間配置說明。</p><div class="links"><a href="assets/downloads/desktop_pet_v2_complete.7z" download>下載外殼包</a></div></article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="../index.html#projects">返回作品集</a> · <a href="../rov/index.html">水下載具開發日誌</a></div></footer>
+</body>
+</html>
