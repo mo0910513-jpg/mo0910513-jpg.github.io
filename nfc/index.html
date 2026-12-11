@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ESP32 與 PN532 的 SPI 實測、標籤資料讀取與可攜外殼整合。">
+  <title>NFC 可攜式標籤讀寫器開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero h1 { font-size: clamp(2.45rem, 5.5vw, 4.15rem); overflow-wrap: anywhere; }
+    .phase { color: var(--mint); font-weight: 700; }
+    .metric-card { padding: clamp(17px, 4vw, 34px); background: linear-gradient(135deg, #193743, #10212d 75%); }
+    .metric-card h2 { font-size: 1.24rem; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 0; }
+    .metrics div { padding: 10px 12px; border-top: 1px solid var(--line); }
+    .metrics dt { color: var(--soft); font-size: .88rem; }
+    .metrics dd { margin: 0; color: var(--mint); font-size: clamp(1.45rem, 4vw, 2.2rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
+    .media img { object-fit: contain; }
+    @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">通訊與結構</a><a href="#results">實測</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="nfc" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">ESP32 · PN532 · SPI</p>
+      <h1>NFC 可攜式標籤讀寫器<span>SPI 通訊、標籤識別與資料讀取</span></h1>
+      <p>我用 ESP32 與 PN532 做一台可攜式 NFC 讀寫器，以自有測試標籤確認通訊和資料讀取，再把控制板、電池和開關放進 3D 列印外殼。第一次測寫時，程式走完流程，實際寫入數卻是零。</p>
+    </div>
+    <figure>
+      <a href="assets/nfc-enclosure.webp"><img src="assets/nfc-enclosure.webp" alt="打開的藍色 3D 列印外殼，內有控制板、紅色讀卡模組、電池和配線" width="1400" height="788" fetchpriority="high"></a>
+      <figcaption>藍色外殼整合控制板、讀卡模組、軟包電池和側邊開關。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>13.56 MHz NFC</span><span>ESP32 與 PN532</span><span>獨立供電 · 3D 列印外殼</span></div>
+    <section id="timeline">
+      <h2>從模組通訊到裝進外殼</h2>
+      <ol class="timeline">
+        <li><time datetime="2026-10-25">10.25</time><div><strong>選用 SPI 連接</strong><p>我用 SPI 連接 ESP32 與 PN532，先在工作桌上測通訊。</p></div></li>
+        <li><time datetime="2026-10-26">10.26</time><div><strong>讀到韌體版本與測試標籤</strong><p>我透過 SPI 讀到 PN532 韌體 1.6，再辨識兩張自有測試標籤的 UID。</p></div></li>
+        <li><time datetime="2026-10-26">10.26</time><div><strong>測寫結果顯示 0 筆</strong><p>我讀回兩張自有測試標籤，資料區的內容全為零。</p></div></li>
+        <li><span class="phase">外殼整合</span><div><strong>把桌上電路做成可攜裝置</strong><p>我把控制板、讀卡模組、電池與升壓模組裝進 3D 列印外殼，並在側邊裝上翹板開關。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>從讀取 UID 到讀取資料區</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>第一步我從串列視窗讀到測試標籤的 UID。</dd>
+            <dt>改法</dt><dd>我先以韌體版本檢查板端通訊，再逐張讀取自有測試標籤的 UID 和一般資料區。</dd>
+            <dt>結果</dt><dd>我讀到 PN532 韌體 1.6、兩張標籤的 UID 和一般資料區的內容。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>測寫流程跑完，寫入數是 0</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我辨識了兩張標籤。測試顯示寫入 0 筆。</dd>
+            <dt>改法</dt><dd>我把測試起始的資料內容與寫入計數一起比對。</dd>
+            <dt>結果</dt><dd>我讀回的兩份一般資料區內容相同，每個位元組都是 0。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>通訊、供電與裝配</h2>
+      <ol class="flow">
+        <li><strong>自有測試標籤</strong><span>以空白標籤測試識別和一般資料。</span></li>
+        <li><strong>PN532</strong><span>處理 13.56 MHz NFC 感應，經 SPI 與 ESP32 通訊。</span></li>
+        <li><strong>ESP32</strong><span>處理標籤回傳，顯示識別與資料讀取結果。</span></li>
+        <li><strong>可攜外殼</strong><span>固定模組、升壓板與電池，側邊保留開關位置。</span></li>
+      </ol>
+    </section>
+    <section id="results">
+      <h2>桌上測試結果</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">檢查項目</th><th scope="col">紀錄</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ESP32 與 PN532 通訊</th><td>SPI 可讀到 PN532 韌體 1.6。</td></tr>
+            <tr><th scope="row">自有標籤識別與資料讀取</th><td>兩張標籤可辨識，讀回的一般資料區內容為零。</td></tr>
+            <tr><th scope="row">寫入後讀回</th><td>這輪測試的寫入計數為 0 筆。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>

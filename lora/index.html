@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO LoRa 無線通訊系統開發日誌，收錄 Heltec V3 雙機測試、短天線換裝與外殼改版。">
+  <title>LoRa 無線通訊系統開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#results">實測</a><a href="#build">外殼</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="lora" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">Heltec V3 · Meshtastic</p>
+      <h1>LoRa 無線通訊系統<span>從收不到訊號到雙機互傳</span></h1>
+      <p>我用兩台 Heltec V3 做成可攜的 Mesh 通訊節點。剛開始帶著長天線到戶外掃描，接收計數一直是 0。換上短天線後才收到訊號。我也用兩台機器互傳訊息，確認各自都能收發。</p>
+    </div>
+    <figure>
+      <a href="assets/handheld-pair.webp"><img src="assets/handheld-pair.webp" alt="兩台裝入藍色與紫色外殼的 Heltec V3 手持機，各帶一支短天線" width="1400" height="788" fetchpriority="high"></a>
+      <figcaption>兩台組裝完成的手持節點，外接短天線，右側加了掛扣。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>Heltec WiFi LoRa 32 V3 × 2</span><span>ESP32-S3 · SX1262</span><span>3D 列印外殼 · 1200 mAh 電池</span></div>
+    <section id="timeline">
+      <h2>接收測試與外殼改版</h2>
+      <ol class="timeline">
+        <li><time datetime="2026-11-06">2026.11.06–07</time><div><strong>調整手持外殼</strong><p>我量了電池和翹板開關的尺寸，在 H1 外殼上排出開關、主板固定點、OLED 窗口和天線位置。</p></div></li>
+        <li><time datetime="2026-11-07">2026.11.07</time><div><strong>帶長天線到戶外掃描</strong><p>我接上外露的長 SMA 天線，在戶外用 Long Fast 和 Medium Fast 各掃 5 分鐘。兩次的接收數都是 0。</p></div></li>
+        <li><time datetime="2026-11-11">2026.11.11</time><div><strong>第二台到貨，兩台互傳成功</strong><p>我用 momo 和 momo2 互傳訊息，當天也發現一個距離 8.4 公里的外部節點。</p></div></li>
+        <li><time datetime="2026-11-15">2026.11.15</time><div><strong>留存節點列表讀值</strong><p>我在 App 讀到 momo2 的 RSSI、SNR，以及距離欄顯示 829 公尺的外部節點。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>長天線掃不到，換成短天線才收到</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我接長天線到戶外掃描，Long Fast 和 Medium Fast 各掃一輪，接收計數都是 0。</dd>
+            <dt>改法</dt><dd>我沿用外露接頭，把長天線換成短天線，再掃描一次。</dd>
+            <dt>結果</dt><dd>我換上短天線後收到訊號。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>看到 923.875 MHz，一度以為是手動設的</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>App 同時顯示 923.875 MHz 與 AUTO，我起初把頻率值看成手動設定。</dd>
+            <dt>改法</dt><dd>我比對 App 的區域、Preset 和 Frequency Slot 設定，確認 923.875 MHz 是自動選出的工作頻率。</dd>
+            <dt>判讀</dt><dd>我用 <code>LONG_FAST</code>、<code>MEDIUM_FAST</code> 讀取接收計數，並在雙機測試前校對兩台的 LoRa 設定。</dd>
+          </dl><p class="source"><a href="https://meshtastic.org/docs/getting-started/joining-your-local-mesh/">Meshtastic 的 Preset 與 Frequency Slot 說明</a></p></div>
+        </details>
+        <details class="case">
+          <summary>一直找不到鄰居，先拿第二台驗證收發</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>第一台戶外掃描的接收數為 0。我加入第二台做雙向收發測試。</dd>
+            <dt>改法</dt><dd>我讓兩台使用同一組設定，各發一則訊息給對方。</dd>
+            <dt>結果</dt><dd>11 月 11 日，momo 和 momo2 都收到了對方的訊息。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>在 App 裡查看外部節點和距離</summary>
+          <div class="case-body"><dl>
+            <dt>觀察</dt><dd>我在雙機互傳當天發現距離 8.4 公里的外部節點。另一次在列表上看到距離欄顯示 829 公尺的節點。</dd>
+            <dt>判讀</dt><dd>我用節點列表讀 RSSI 和 SNR，再用 Mesh 地圖查看各節點的位置。</dd>
+          </dl><p class="source"><a href="https://meshtastic.org/docs/getting-started/joining-your-local-mesh/#checking-whether-it-worked">Meshtastic 的訊息送達檢查</a></p></div>
+        </details>
+        <details class="case">
+          <summary>塞進 1200 mAh，還要保留主板與開關的位置</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>我用 55 × 35 × 5 mm 的電池試排後殼，檢查主板固定點和開關位置。改版中發現底板破洞，外殼也超出裝配所需的長度。</dd>
+            <dt>改法</dt><dd>我依 8.8 × 13.5 mm 的開關尺寸與原主板位置修改後殼，縮短多出的殼體並補上底板破洞。</dd>
+            <dt>結果</dt><dd>我在 H1 緊湊版 CAD 核對了電池空間，並完成兩台可攜節點的組裝。</dd>
+          </dl><p class="source"><a href="#build">看模型圖</a></p></div>
+        </details>
+        <details class="case">
+          <summary>大電池版加第二個 USB-C，外殼網格碎裂</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>我以 115 × 60 × 12 mm 的電池設計大電池版。V21 新增第二個 USB-C 開口後，重建網格使外殼細部碎裂。</dd>
+            <dt>改法</dt><dd>我在 V22 改用原本的三角網格，只切開關及第二個 USB-C 周邊。前殼、中框、後殼採分件設計。</dd>
+            <dt>模型檢查</dt><dd>我完成 V22 的局部切孔模型。分件檢查時，中框出現重疊。</dd>
+          </dl><p class="source"><a href="#large-cad">看大電池版模型圖</a></p></div>
+        </details>
+      </div>
+    </section>
+    <section id="results">
+      <h2>實機照片與接收紀錄</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">紀錄</th><th scope="col">看到的結果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">11 月 7 日戶外掃描</th><td>Long Fast 與 Medium Fast 各 5 分鐘，兩次都是 <code>RX=0</code>。</td></tr>
+            <tr><th scope="row">11 月 11 日雙機測試</th><td><code>momo</code> 與 <code>momo2</code> 雙向傳訊成功。</td></tr>
+            <tr><th scope="row">11 月 11 日外部節點</th><td>我在 App 發現距離 8.4 公里的外部節點。</td></tr>
+            <tr><th scope="row">11 月 15 日節點列表</th><td><code>momo2</code>：RSSI <strong>−33 dBm</strong>，SNR <strong>11.50 dB</strong>。另一節點：畫面距離 <strong>829 公尺</strong>，RSSI <strong>−90 dBm</strong>，SNR <strong>10.75 dB</strong>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="gallery field">
+        <figure><a href="assets/long-antenna.webp"><img src="assets/long-antenna.webp" alt="紫色外殼的 Heltec V3 原型接長天線及 USB-C" width="1046" height="2048" loading="lazy"></a><figcaption><strong>長天線試機</strong>11 月 7 日，長鞭天線和 USB-C 已裝上。</figcaption></figure>
+        <figure><a href="assets/nov15-node-list.webp"><img src="assets/nov15-node-list.webp" alt="Meshtastic 節點列表，顯示自家第二台和外部節點的訊號讀值" width="869" height="1883" loading="lazy"></a><figcaption><strong>11 月 15 日節點列表</strong>自家第二台與外部裝置的 RSSI、SNR 與列表時間。</figcaption></figure>
+        <figure><a href="assets/mesh-map.jpg"><img src="assets/mesh-map.jpg" alt="Meshtastic 台灣 Mesh 地圖，畫面中有多個節點標籤" width="869" height="1883" loading="lazy"></a><figcaption><strong>Mesh 地圖</strong>我在 App 查看各節點的位置。點圖開啟原始畫面。</figcaption></figure>
+      </div>
+    </section>
+    <section id="build">
+      <h2>外殼如何改版</h2>
+      <h3>H1 緊湊版</h3>
+      <p>以 H1 V1.2 的殼體為起點，先畫翹板開關的開孔，再把 1200 mAh 電池的尺寸放進後殼，檢查與原固定點的相對位置。</p>
+      <div class="gallery cad">
+        <figure><a href="assets/h1-switch-layout.png"><img src="assets/h1-switch-layout.png" alt="H1 底板早期開孔圖，標出開關預留區和電池平面位置" width="1440" height="960" loading="lazy"></a><figcaption><strong>H1 V1.2｜開關孔草稿</strong>先用 10 × 15 mm 開孔試排位置，後來依 8.8 × 13.5 mm 的開關尺寸調整設計。</figcaption></figure>
+        <figure><a href="assets/h1-compact-battery.png"><img src="assets/h1-compact-battery.png" alt="H1 改版後殼 3D 預覽，橘色方塊標示小電池體積" width="1100" height="800" loading="lazy"></a><figcaption><strong>H1 V1.4｜小電池艙</strong>用橘色方塊保留 55 × 35 × 5 mm 電池的位置，對照後殼其他固定處。</figcaption></figure>
+      </div>
+      <h3 class="subheading" id="large-cad">大電池與雙 USB-C 試作</h3>
+      <div class="gallery cad cad-branch">
+        <figure><a href="assets/v17-large-battery.png"><img src="assets/v17-large-battery.png" alt="V17 修改原後殼的大電池尺寸與剖面圖" width="1968" height="1333" loading="lazy"></a><figcaption><strong>V17｜大電池艙</strong>加大後殼，圖面顯示 115 × 60 × 12 mm 電池的平面和厚度空間。</figcaption></figure>
+        <figure><a href="assets/v21-usb-layout.png"><img src="assets/v21-usb-layout.png" alt="V21 的第二個 USB-C、充電板位置和電池避讓剖面" width="1952" height="992" loading="lazy"></a><figcaption><strong>V21｜第二個 USB-C</strong>我在原 USB-C 的另一側畫出第二個開口和充電板位置。</figcaption></figure>
+        <figure><a href="assets/v22-assembly.png"><img src="assets/v22-assembly.png" alt="V22 局部切割後的三件式模型組合預覽" width="969" height="883" loading="lazy"></a><figcaption><strong>V22｜局部切割</strong>保留原件細節，改用前殼、中框、後殼的分件模型檢查裝配。</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>

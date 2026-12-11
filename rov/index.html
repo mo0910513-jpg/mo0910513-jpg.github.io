@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MOMO Engineering Lab 水下無人載具開發日誌，含測試紀錄、專題報告和製作影片。">
+<title>水下無人載具開發日誌｜MOMO Engineering Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0a141d;--panel:#10212d;--line:#2e4855;--ink:#edf6f7;--soft:#b8cbd2;--mint:#8be7d8;--amber:#f3bc82}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,"Microsoft JhengHei",sans-serif;line-height:1.78}a{color:var(--mint);text-underline-offset:.22em}p{margin:.4rem 0 1rem}figure{margin:0}img,video{display:block;width:100%;height:auto}h1,h2,h3,h4{line-height:1.3;margin:0 0 .65em}h2{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.028em}h3{font-size:1.25rem}h4{font-size:1.02rem}.wrap{max-width:1140px;padding-inline:28px;margin:auto}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button,summary{font:inherit}button{color:inherit}.bar{border-bottom:1px solid var(--line);background:#09131de8;position:sticky;top:0;z-index:1;backdrop-filter:blur(10px)}.bar .wrap{min-height:63px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:.96rem;color:var(--ink);text-decoration:none;letter-spacing:.055em}.brand b{color:var(--mint)}.bar nav{display:flex;gap:18px;align-items:center}.bar nav a{color:var(--soft);font-size:.9rem;text-decoration:none}.bar nav a:hover{color:var(--mint)}
+.hero{min-height:500px;display:flex;align-items:flex-end;background:linear-gradient(90deg,#09141cf4 0%,#09141caa 41%,#09141c20 83%),linear-gradient(0deg,#0a141d 1%,transparent 57%),url("assets/river.webp") 50% 55% / cover;border-bottom:1px solid var(--line)}.hero .wrap{width:100%;padding-block:132px 47px}.eyebrow{font-size:.9rem;font-weight:720;letter-spacing:.15em;color:var(--mint);margin:0 0 .9rem}.hero h1{font-size:clamp(2.5rem,7vw,5.35rem);letter-spacing:-.055em;max-width:820px;margin:0 0 .18em}.hero h1 span{display:block;color:var(--mint);font-size:.58em;font-weight:650;letter-spacing:.01em;margin-top:.2em}.hero p:last-child{max-width:570px;font-size:clamp(1rem,1.65vw,1.16rem);margin-top:1rem;color:#d6e6e9}.meta{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--soft);padding-block:20px;border-bottom:1px solid var(--line);font-size:.9rem}.meta span+span{padding-left:18px;border-left:1px solid var(--line)}
+section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:780px;color:var(--soft)}.source{font-size:.875rem;color:var(--soft);margin-top:.72rem}.source a{color:#9cddd7}.notice{background:#17252c;border-left:3px solid var(--amber);padding:15px 20px;margin:18px 0 0;color:#e8edee}.notice p{margin:0}.timeline{list-style:none;margin:1.55rem 0 0;padding:0}.timeline li{display:grid;grid-template-columns:10rem 1fr;column-gap:24px;padding:13px 0;border-top:1px solid var(--line)}.timeline time,.timeline .when{color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums}.timeline li p{margin:.15rem 0;color:var(--soft)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0;margin:21px 0;list-style:none}.flow li{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.flow strong{display:block;color:var(--mint);margin-bottom:4px}.flow span{display:block;color:var(--soft);font-size:.92rem}.failure-stack{display:grid;gap:11px;margin-top:19px}.case{border:1px solid var(--line);background:var(--panel);border-radius:9px}.case summary{padding:14px 17px;cursor:pointer;font-weight:720;color:var(--ink)}.case summary::marker{color:var(--mint)}.case[open] summary{border-bottom:1px solid var(--line)}.case-body{padding:14px 18px 17px}.case-body dl{margin:0;display:grid;grid-template-columns:6.5rem 1fr;gap:7px 15px}.case-body dt{font-weight:650;color:var(--mint)}.case-body dd{margin:0}.case-body p:last-child{margin-bottom:0}.pill{margin-left:.6rem;font-size:.78rem;padding:.08rem .48rem;border:1px solid #52645e;border-radius:999px;color:#c5e3dc;white-space:nowrap}.pill.check{color:#f3cb9e;border-color:#78634d}.evidence-grid,.attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:21px}.evidence-grid figure{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.evidence-grid img{aspect-ratio:1.5;object-fit:contain;background:#07131d}.evidence-grid figcaption{padding:12px 15px;color:var(--soft);font-size:.9rem}
+.graph{padding:19px;margin-block:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.graph h3{margin:0 0 .3rem}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);margin:.3rem 0 1.1rem}.legend span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.5em;background:var(--mint)}.legend span:nth-child(2)::before{background:var(--amber)}.legend span:nth-child(3)::before{display:none}.cluster{display:grid;grid-template-columns:3rem 1fr;gap:6px 13px;margin:.8rem 0;align-items:center}.cluster strong{grid-row:span 2}.track{display:flex;align-items:center;gap:.5rem;font-size:.84rem;line-height:1.18}.track i{width:calc(var(--v) * 1%);height:9px;display:block;background:var(--mint);border-radius:2px}.track:last-child i{background:var(--amber)}
+.scrolltable{overflow-x:auto}.forces{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.forces caption{text-align:left;font-weight:700;margin-bottom:10px}.forces th,.forces td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:right}.forces th:first-child{text-align:left}.forces thead{background:#192e3b;color:var(--mint)}.forces tbody tr:nth-child(2n){background:#10212c}
+.video-wrap{max-width:920px;margin-top:20px}.video-wrap video{background:black;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px}.video-caption{margin-top:.65rem;color:var(--soft)}.attachments{grid-template-columns:repeat(3,minmax(0,1fr))}.attachment{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:19px;display:flex;flex-direction:column}.attachment p{color:var(--soft);margin-bottom:1rem}.attachment .links{display:flex;flex-wrap:wrap;gap:9px 13px;margin-top:auto}.attachment h3{font-size:1.09rem}.labelline{color:var(--mint);font-size:.8rem;font-weight:700;margin-bottom:.5rem}.checklist{padding-left:1.25em}.checklist li+li{margin-top:.5rem}footer{padding:26px 0;color:var(--soft);font-size:.9rem}
+@media(max-width:780px){.flow,.attachments{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:440px}}
+@media(max-width:570px){html{scroll-padding-top:96px}.wrap{padding-inline:17px}.bar .wrap{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:9px}.bar nav{width:100%;justify-content:space-between;gap:7px}.meta span+span{padding-left:0;border-left:0}.hero{min-height:365px;background-position:54% 50%}.hero .wrap{padding-block:80px 23px}.evidence-grid,.attachments{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:3px}.case-body dl{grid-template-columns:1fr;gap:3px}.case-body dd+dt{margin-top:.6rem}.pill{margin-left:.4rem}.forces th,.forces td{padding-inline:7px}section{padding-block:32px}.flow li{padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light;--ink:#132332;--soft:#334958;--line:#aabdc9;--panel:#f1f5f6;--mint:#115c53;--amber:#8a4d13;--bg:#fff}body{background:#fff}.bar{position:static;background:#fff}.hero{background:none;min-height:auto}.hero .wrap{padding-block:24px}.hero p:last-child,.notice{color:var(--ink)}section{padding-block:20px}video{display:none}}
+</style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../index.html#research"><b>MOMO</b> ENGINEERING LAB</a>
+  <nav aria-label="日誌章節"><a href="#timeline">時序</a><a href="#problems">除錯</a><a href="#tests">測試</a><a href="#video">影片</a><a href="#reports">報告</a></nav>
+<div class="mv-place" data-visitor-page="rov" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+<div class="hero"><div class="wrap">
+  <p class="eyebrow">NEREUS · ROV 開發日誌</p>
+  <h1>水下無人載具<span>從試水配重到六推進器量測</span></h1>
+  <p>這台載具用 PS5 手把在岸上操控。我從機構、浮力和控制程式一路整合到下水，後來用電子吊秤比較三種推進器角度，追查同一套動力在前進和側移時為什麼差這麼多。</p>
+</div></div>
+<main class="wrap">
+  <div class="meta"><span>控制系統與水下實測</span><span>Raspberry Pi 5</span><span>4 具水平＋2 具垂直推進器</span></div>
+  <section id="timeline">
+    <h2>從構想到下水</h2>
+    <p class="lede">我花了八個月把構想做成實機。先在筆記本畫機構和操作流程，再將測試中的問題逐一改到載具上。</p>
+    <ul class="timeline">
+      <li><span class="when">構想與筆記</span><div><strong>先在課堂筆記畫下功能和配置</strong><p>我把岸上遙控、即時影像和前端夾爪列為三項主要功能。</p></div></li>
+      <li><time datetime="2025-12-28">2025.12.28</time><div><strong>規劃推進器、水密艙和夾爪</strong><p>我用六具推進器分配水平與垂直推力，以泡棉調整整機浮力，在前端留出水下夾爪的位置。</p></div></li>
+      <li><time datetime="2026-01-08">2026.01.08–09</time><div><strong>製作與推進器配置調整</strong><p>我在 8 日到工作室製作載具，9 日調整推進器配置。</p></div></li>
+      <li><time datetime="2026-01-18">2026.01.18</time><div><strong>整機接近中性浮力</strong><p>我量得載具質量 6.60 kg、等效排水質量 6.62 kg，淨上浮力換算為 0.20 N。</p></div></li>
+      <li><time datetime="2026-02-01">2026.02.01</time><div><strong>高雄愛河的靜態拉力測試</strong><p>我在愛河用拉繩把載具接到固定點，以電子吊秤量各方向的靜態拉力。</p></div></li>
+      <li><time datetime="2026-02-20">2026.02.20</time><div><strong>調整前端配重</strong><p>愛河試水時，我看到前端比後端更容易浮起，便在前端加裝壓載塊調整姿態。</p></div></li>
+      <li><time datetime="2026-09-21">2026.09.21–25</time><div><strong>整理量測、圖表與競賽報告</strong><p>我在 21 日整理推力數據和圖表，25 日審閱並修訂競賽報告。</p></div></li>
+    </ul>
+    <p class="source"><a href="assets/reports/competition-116.pdf#page=25">浮力量測與附錄</a> · <a href="#video">介紹影片</a></p>
+  </section>
+  <section id="architecture">
+    <h2>控制、供電與機構怎麼接起來</h2>
+    <ol class="flow" aria-label="ROV 操作鏈">
+      <li><strong>PS5 手把</strong><span>輸入移動、旋轉、升降和作業指令。</span></li>
+      <li><strong>岸上電腦</strong><span>Python 讀搖桿與按鍵、處理死區，將控制指令送入有線網路。</span></li>
+      <li><strong>Raspberry Pi 5</strong><span>接收指令、分配推進輸出，同時處理夾爪、照明與獨立影像串流。</span></li>
+      <li><strong>六具推進器</strong><span>透過 PWM 驅動 ESC。四具斜置處理水平面，兩具處理垂直方向。</span></li>
+    </ol>
+    <p>我用 Nomad Sculpt 建模，列印浮力箱、推進器支架和夾爪零件。控制設備放在透明水密艙，纜線用穿艙件固定並封膠。夾爪由伺服、齒輪齒條與連桿傳動，USB 攝影機把水下畫面傳回岸上。</p>
+    <p>我將動力和控制電路分路供電。</p>
+    <p class="source"><a href="assets/reports/science-fair-8-6.pdf#page=9">科展 8-6 接線與架構，PDF 第 9–10 頁</a> · <a href="assets/reports/rov-project.pdf#page=3">專題摘要版，PDF 第 3–6 頁</a></p>
+  </section>
+  <section id="problems">
+    <h2>踩過的雷與調整</h2>
+    <div class="failure-stack">
+      <details class="case" open><summary>愛河試水時，載具前端先浮起</summary><div class="case-body"><dl>
+        <dt>現象</dt><dd>我在愛河試水時，看到前端比後端更容易浮起。</dd>
+        <dt>改法</dt><dd>我在前端加壓載塊調整頭尾重量，再用泡棉和配重反覆試調整機浮力。</dd>
+      </dl><p class="source"><a href="assets/reports/science-fair-8-6.pdf#page=32">試水與配重</a></p></div></details>
+      <details class="case"><summary>左右側移的推力有差 <span class="pill">實測偏差</span></summary><div class="case-body"><dl>
+        <dt>現象</dt><dd>我量到 45° 時純左移 4.83 kgf、純右移 4.72 kgf，相差 0.11 kgf。30° 時純側移 2.97 kgf，比模型值 3.60 kgf 低 17.5%。</dd>
+        <dt>調整</dt><dd>我調整推進器配置與 PWM 輸出，用電子吊秤比較左右拉力，再到兒童游泳池測側移動作。</dd>
+      </dl><p class="source"><a href="assets/reports/competition-116.pdf#page=18">116 競賽報告表 5–7</a> · <a href="assets/reports/rov-project.pdf#page=7">專題摘要版第 7–8 頁</a></p></div></details>
+      <details class="case"><summary>選角度時，前進推力和側移推力互相取捨 <span class="pill">實測取捨</span></summary><div class="case-body"><dl>
+        <dt>現象</dt><dd>我的量測中，30° 的前進拉力最高，60° 的側移拉力最高。角度由 30° 增至 60°，前進拉力少 4.80 kgf，左右側移各增加 2.75 kgf。</dd>
+        <dt>處理</dt><dd>我用固定點、拉繩和電子吊秤量測 30°、45°、60° 的 13 類指令，選用 45° 平衡前進和側移拉力。</dd>
+      </dl><p class="source"><a href="assets/reports/competition-116.pdf#page=16">116 競賽報告量測方法與表 5</a></p></div></details>
+      <details class="case"><summary>纜線張力牽動載具姿態</summary><div class="case-body"><dl>
+        <dt>現象</dt><dd>低速操控和側移時，纜線張力會牽動載具。俯拍畫面拍到轉向時纜線的彎曲。</dd>
+        <dt>做法</dt><dd>我使用零浮力乙太網路纜線，同時傳輸控制指令與水下影像。</dd>
+      </dl><p class="source"><a href="assets/reports/science-fair-8-6.pdf#page=32">纜線與水下操控</a> · <a href="#video">介紹影片俯視段落</a></p></div></details>
+    </div>
+  </section>
+  <section id="tests">
+    <h2>水池動作與吊秤量測</h2>
+    <p class="lede">我在水池測前進、側移和轉向，比對下達指令前後的位置與朝向。量測推力時，我把載具接到固定點，用電子吊秤讀取各方向的靜態拉力。</p>
+    <div class="evidence-grid">
+      <figure><img src="assets/pool-tests.webp" alt="兒童游泳池的三組動作前後照片，依序是前進、側移及轉向" loading="lazy"><figcaption>兒童游泳池的三組動作測試。上排為操作前，下排為操作後，依序是前進、側移和轉向。</figcaption></figure>
+      <figure><img src="assets/force-test.webp" alt="原報告中的水域拉力測試現場照片" loading="lazy"><figcaption>我用拉繩將載具接到岸上的吊秤。黃色纜線負責傳輸控制指令和影像。</figcaption></figure>
+    </div>
+    <div class="graph" aria-labelledby="chart-title">
+      <h3 id="chart-title">不同角度的前進與左移靜態拉力</h3>
+      <p class="legend"><span>前進</span><span>左移</span><span style="color:var(--soft)">單位 kgf</span></p>
+      <div aria-hidden="true">
+        <div class="cluster"><strong>30°</strong><div class="track"><i style="--v:89.23"></i>11.60</div><div class="track"><i style="--v:22.85"></i>2.97</div></div>
+        <div class="cluster"><strong>45°</strong><div class="track"><i style="--v:73.85"></i>9.60</div><div class="track"><i style="--v:37.15"></i>4.83</div></div>
+        <div class="cluster"><strong>60°</strong><div class="track"><i style="--v:52.31"></i>6.80</div><div class="track"><i style="--v:44"></i>5.72</div></div>
+      </div>
+    </div>
+    <div class="scrolltable">
+      <table class="forces">
+        <caption>13 類操作的靜態拉力（kgf）</caption>
+        <thead><tr><th scope="col">操作</th><th scope="col">30°</th><th scope="col">45°</th><th scope="col">60°</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">前進</th><td>11.60</td><td>9.60</td><td>6.80</td></tr>
+          <tr><th scope="row">後退</th><td>5.93</td><td>5.12</td><td>3.10</td></tr>
+          <tr><th scope="row">純左移</th><td>2.97</td><td>4.83</td><td>5.72</td></tr>
+          <tr><th scope="row">純右移</th><td>2.97</td><td>4.72</td><td>5.72</td></tr>
+          <tr><th scope="row">左前</th><td>6.00</td><td>6.78</td><td>5.80</td></tr>
+          <tr><th scope="row">右前</th><td>6.00</td><td>6.84</td><td>5.80</td></tr>
+          <tr><th scope="row">左後</th><td>3.02</td><td>3.80</td><td>3.10</td></tr>
+          <tr><th scope="row">右後</th><td>3.02</td><td>3.60</td><td>3.10</td></tr>
+          <tr><th scope="row">上升</th><td>6.77</td><td>6.50</td><td>6.80</td></tr>
+          <tr><th scope="row">下降</th><td>3.20</td><td>3.90</td><td>3.70</td></tr>
+          <tr><th scope="row">前進＋上升</th><td>13.70</td><td>11.70</td><td>9.65</td></tr>
+          <tr><th scope="row">前進＋下降</th><td>12.20</td><td>10.00</td><td>7.65</td></tr>
+          <tr><th scope="row">側移＋上升</th><td>7.40</td><td>8.20</td><td>8.91</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">我用正推 3.50 kgf、反推 1.80 kgf 計算模型值。45° 前進的模型值為 9.90 kgf，實測為 9.60 kgf，差 −3.03%。<a href="assets/reports/competition-116.pdf#page=18">量測表</a></p>
+  </section>
+  <section id="video">
+    <h2>實機介紹影片</h2>
+    <p class="lede">從手寫功能構想到實機組裝、燈具測試，再到河岸下水。後半段能看到俯視鏡頭記錄載具在水面轉向、下潛，以及 ROV 的上浮視角。</p>
+    <figure class="video-wrap">
+      <video controls playsinline preload="metadata" poster="assets/river.webp" aria-label="ROV 介紹影片，1 分 49 秒">
+        <source src="assets/rov-intro.mp4" type="video/mp4">
+        <a href="assets/rov-intro.mp4">開啟 MP4 影片</a>
+      </video>
+      <figcaption class="video-caption">1 分 49 秒 · 含原始音軌與畫面文字 · <a href="assets/rov-intro.mp4" download="ROV介紹影片.mp4">下載影片</a></figcaption>
+    </figure>
+  </section>
+  <section id="reports">
+    <h2>原始報告與附件</h2>
+    <div class="attachments">
+      <article class="attachment">
+        <p class="labelline">專題實作競賽 · 25 頁</p>
+        <h3>水下無人載具控制系統之研究</h3>
+        <p>收錄系統設計、吊秤測試、30°／45°／60°比較、原始量測表與競賽日誌。</p>
+        <div class="links"><a href="assets/reports/competition-116.pdf" target="_blank" rel="noopener" aria-label="開啟 116 專題組報告 PDF">開啟 PDF</a><a href="assets/reports/competition-116.pdf" download="116專題組_水下無人載具控制系統之研究.pdf" aria-label="下載 116 專題組報告 PDF">下載</a></div>
+      </article>
+      <article class="attachment">
+        <p class="labelline">校內科展 8-6 · 34 頁</p>
+        <h3>水下無人作業載具</h3>
+        <p>原始系統架構、接線、零件、浮力與推力說明，以及兒童游泳池的動作照片。</p>
+        <div class="links"><a href="assets/reports/science-fair-8-6.pdf" target="_blank" rel="noopener" aria-label="開啟 8-6 科展報告 PDF">開啟 PDF</a><a href="assets/reports/science-fair-8-6.pdf" download="8-6_水下無人作業載具.pdf" aria-label="下載 8-6 科展報告 PDF">下載</a></div>
+      </article>
+      <article class="attachment">
+        <p class="labelline">專題摘要版 · 9 頁</p>
+        <h3>ROV 專題 2</h3>
+        <p>我在這份摘要整理岸上與載具端的控制流程、關鍵函式和動作前後照片。</p>
+        <div class="links"><a href="assets/reports/rov-project.pdf" target="_blank" rel="noopener" aria-label="開啟 ROV 專題 2 PDF">開啟 PDF</a><a href="assets/reports/rov-project.pdf" download="ROV專題2.pdf" aria-label="下載 ROV 專題 2 PDF">下載</a></div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="../index.html#research">返回作品集</a> · MOMO Engineering Lab</div></footer>
+</body>
+</html>
