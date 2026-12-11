@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO 循跡車開發日誌，收錄七路紅外線、左右輪除錯與成功沿線行駛的實測片段。">
+  <title>循跡車開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field, .cad-branch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure a { display: block; }
+    figure a:focus-visible { outline-offset: -4px; }
+    .hero img { aspect-ratio: 16 / 9; }
+    .cad img { aspect-ratio: 4 / 3; object-fit: contain; background: #18232c; }
+    .field img { height: 430px; object-fit: contain; background: #111b25; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .field, .cad { grid-template-columns: 1fr; }
+      .field img { height: 390px; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero img { object-position: 50% 43%; }
+    .hero img { object-position: center; }
+    .hero img { object-position: 50% 68%; }
+    .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pins { min-width: 550px; }
+    .pins caption { padding: 10px 12px; text-align: left; font-weight: 700; }
+    .pins th, .pins td { text-align: center; white-space: nowrap; }
+    .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .photos img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+    .run { max-width: 420px; }
+    .run video { aspect-ratio: 9 / 16; max-height: 68vh; object-fit: contain; background: #09151e; }
+    @media (max-width: 610px) { .photos, .flow { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">感測與控制</a><a href="#results">實測</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="line" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">ESP32 · 七路紅外線感測</p>
+      <h1>循跡車<span>從輪速調整到沿黑線轉彎</span></h1>
+      <p>我用 ESP32 讀取車頭的七顆紅外線感測器，再透過 ZK-BM1 控制左右輪。調好輪速後，我發現車子把白底當成直行條件。我把判斷改為以黑線為基準，並加入失線停車分支。</p>
+    </div>
+    <figure>
+      <a href="assets/line-car.webp"><img src="assets/line-car.webp" alt="循跡車正側面，車頭有一排七顆紅外線感測模組，兩側各有一顆驅動輪，上層為電池盒" width="2047" height="2047" fetchpriority="high"></a>
+      <figcaption>七顆感測模組橫排在車頭，ESP32 依各路訊號控制左右輪。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>ESP32</span><span>七路紅外線數位輸出</span><span>ZK-BM1 · 雙輪驅動</span></div>
+    <section id="timeline">
+      <h2>從輪速修正到辨識黑線</h2>
+      <ol class="timeline">
+        <li><time datetime="2025-12-04T18:18:00+08:00">12.04 · 18:18</time><div><strong>先把七路輸入編號</strong><p>我把七路編為 S0 到 S6，S3 在中央。初版將白底設為高電位，S3 讀到白底時進入直走分支。</p></div></li>
+        <li><time datetime="2025-12-04T18:39:00+08:00">12.04 · 18:39</time><div><strong>調整左右輪速</strong><p>我把左、右 PWM 分別設為 50 和 250。輪速調整完成後，我接著檢查把白底當作直行的判斷。</p></div></li>
+        <li><time datetime="2025-12-04T18:45:00+08:00">12.04 · 18:45</time><div><strong>開機一度出現過快輸出</strong><p>開機時車子突然加速，我在程式加入「至少一路讀到黑線」的條件。七路都讀不到黑線時，程式先下達停車指令。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>兩輪速度調好後，車子偏離黑線</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我分別設定左右輪的 PWM，修正了輸出速度。車子開動後偏離黑線。</dd>
+            <dt>改法</dt><dd>我保留兩側輪速設定，另外對照黑線落在車頭哪一側時，程式下達的左右輪指令。</dd>
+            <dt>結果</dt><dd>這一輪測試的左右輪 PWM 為 50 和 250，我接著校正感測判斷。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>初版把白底當成前進條件</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>我把 S3 讀到白底設為直走，車頭中央偏離黑膠帶時，程式也下達直行指令。</dd>
+            <dt>改法</dt><dd>我把「讀到黑線」設為循跡條件。中央讀到黑線就直走，黑線偏向一側時，程式比較左右讀到黑線的路數並修正方向。</dd>
+            <dt>結果</dt><dd>修訂後的程式以黑線為行進基準。實機影片拍到車頭沿直線入彎，跟著彎道轉向。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>開機突然加速，先處理七路都找不到線</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>車子一開機就突然加速。初版有直走和左右轉的分支，缺少七路都讀不到黑線時的停車分支。</dd>
+            <dt>改法</dt><dd>我在轉向判斷前加上 <code>anyLine</code>，至少一路讀到黑線才計算方向。</dd>
+            <dt>結果</dt><dd>七路都讀不到黑線時，程式呼叫 <code>stopAll()</code>。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>車頭怎麼看線，左右輪怎麼修正</h2>
+      <ol class="flow">
+        <li><strong>七路感測</strong><span>一排紅外線模組讀取地板與膠帶的反射差異。</span></li>
+        <li><strong>判斷黑線在哪</strong><span>ESP32 將數位輸出轉成有看到線或沒看到線，再看中間與左右的分布。</span></li>
+        <li><strong>調整左右輪</strong><span>ZK-BM1 接收控制訊號，分別驅動兩側馬達。</span></li>
+      </ol>
+      <div class="table-wrap">
+        <table class="pins">
+          <caption>七路感測器的 ESP32 接腳</caption>
+          <thead><tr><th scope="col">S0</th><th scope="col">S1</th><th scope="col">S2</th><th scope="col">S3（中間）</th><th scope="col">S4</th><th scope="col">S5</th><th scope="col">S6</th></tr></thead>
+          <tbody><tr><td>GPIO32</td><td>GPIO33</td><td>GPIO34</td><td>GPIO35</td><td>GPIO27</td><td>GPIO26</td><td>GPIO25</td></tr></tbody>
+        </table>
+      </div>
+      <p class="source">我將馬達驅動板的四路控制輸入依序接到 GPIO4、5、18、19，各模組共地。</p>
+      <div class="gallery photos">
+        <figure><a href="assets/sensor-array.webp"><img src="assets/sensor-array.webp" alt="車頭七顆橫排的循跡模組與藍色可調電位器" width="2047" height="2047" loading="lazy"></a><figcaption><strong>車頭七路感測陣列</strong>每顆模組都有獨立的藍色可調電位器與訊號接頭。</figcaption></figure>
+        <figure><a href="assets/track-overhead.webp"><img src="assets/track-overhead.webp" alt="循跡車從正上方拍攝，車頭感測陣列跨在一條黑色膠帶上" width="2047" height="2047" loading="lazy"></a><figcaption><strong>黑線與車頭的相對位置</strong>置中時黑線位在感測陣列中央。偏移後，左右兩側的感測分布會改變。</figcaption></figure>
+      </div>
+    </section>
+    <section id="results">
+      <h2>成功沿線片段</h2>
+      <figure class="run">
+        <video controls playsinline preload="metadata" poster="assets/line-following.webp" width="540" height="960" aria-label="循跡車沿黑膠帶從直線進入彎道"><source src="assets/line-following.mp4" type="video/mp4"></video>
+        <figcaption><strong>從直線進入彎道</strong>我在實測中看到車子沿黑膠帶自行前進，進入彎道後跟著路線轉向。</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>
