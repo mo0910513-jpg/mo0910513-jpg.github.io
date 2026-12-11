@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MOMO 相撲機器人開發日誌，收錄 2025 年 TIRT 原型、場地測試、感測與走位調整。">
+  <title>相撲機器人開發日誌｜MOMO Engineering Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a141d;
+      --panel: #10212d;
+      --line: #2e4855;
+      --ink: #edf6f7;
+      --soft: #b8cbd2;
+      --mint: #8be7d8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.78 system-ui, "Microsoft JhengHei", sans-serif; }
+    h1, h2, h3 { margin: 0 0 .65em; line-height: 1.3; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    code { overflow-wrap: anywhere; }
+    figure { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    .wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: 28px; }
+    .bar { position: sticky; top: 0; z-index: 1; background: #09131deb; border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .bar .wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { color: var(--ink); font-size: .96rem; font-weight: 800; letter-spacing: .055em; text-decoration: none; }
+    .brand b, .eyebrow { color: var(--mint); }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a { color: var(--soft); font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--mint); }
+    .hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 79% 50%, #1a323e, var(--bg) 67%); }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 32px; padding-block: 55px; }
+    .eyebrow { font-size: .9rem; font-weight: 720; letter-spacing: .15em; }
+    .hero h1 { margin-bottom: .2em; font-size: clamp(2.55rem, 6vw, 4.65rem); letter-spacing: -.055em; }
+    .hero h1 span { display: block; margin-top: .25em; color: var(--mint); font-size: .49em; font-weight: 650; letter-spacing: 0; }
+    .hero p:last-child { max-width: 35rem; margin-top: 1rem; color: var(--soft); font-size: 1.05rem; }
+    .hero img { aspect-ratio: 1.42; object-fit: cover; object-position: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 19px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+    .meta span + span { padding-left: 18px; border-left: 1px solid var(--line); }
+    section { padding-block: 45px; border-bottom: 1px solid var(--line); }
+    .source { margin: .75rem 0 0; color: var(--soft); font-size: .86rem; }
+    .timeline, .flow { list-style: none; padding: 0; }
+    .timeline { margin: 1.55rem 0 0; }
+    .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: 3px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .timeline time { color: var(--mint); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timeline p { margin: .15rem 0; color: var(--soft); }
+    .failure-stack { display: grid; gap: 11px; margin-top: 19px; }
+    .case, figure, .flow li { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .case summary { padding: 14px 17px; cursor: pointer; font-weight: 720; }
+    .case summary:focus-visible, .gallery a:focus-visible { outline-offset: -4px; }
+    .case summary::marker, .case dt, .flow strong { color: var(--mint); }
+    .case[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: 14px 18px 17px; }
+    .case dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: 7px 15px; margin: 0; }
+    .case dt { font-weight: 650; }
+    .case dd { margin: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 21px 0; }
+    .flow li { padding: 15px; }
+    .flow strong, .flow span { display: block; }
+    .flow span { margin-top: .25em; color: var(--soft); font-size: .92rem; }
+    .subheading { margin-top: 27px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { color: var(--mint); background: #192e3b; }
+    tbody tr:nth-child(even) { background: var(--panel); }
+    .gallery { display: grid; gap: 15px; margin-top: 20px; }
+    .cad, .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gallery a { display: block; }
+    .cad img { aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+    .cad .sensor { object-view-box: inset(24% 17% 24% 22%); }
+    .cad .side { object-view-box: inset(33% 18% 20% 30%); }
+    .cad .layout { object-view-box: inset(4% 24% 4% 24%); }
+    .photos img { aspect-ratio: 3 / 4; object-fit: cover; }
+    figcaption { padding: 10px 13px; color: var(--soft); font-size: .9rem; }
+    figcaption strong { display: block; margin-bottom: .22em; color: var(--ink); font-size: 1rem; }
+    .clips video { aspect-ratio: 16 / 9; object-fit: contain; background: #060b10; }
+    .clips .vertical { display: grid; grid-template-columns: minmax(116px, 43%) 1fr; align-items: center; }
+    .clips .vertical video { aspect-ratio: 9 / 16; max-height: 320px; }
+    footer { padding-block: 25px; color: var(--soft); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 16px; padding-block: 30px; }
+      .hero figure { max-width: 540px; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .wrap { padding-inline: 17px; }
+      .bar .wrap { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 6px; }
+      .meta span + span { padding-left: 0; border-left: 0; }
+      section { padding-block: 32px; }
+      .timeline li, .case dl, .photos, .cad, .clips { grid-template-columns: 1fr; }
+      .case dl { gap: 3px; }
+      .case dd + dt { margin-top: .6em; }
+      .photos img { aspect-ratio: 4 / 5; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+<link rel="stylesheet" href="../visitors/panel.css">
+<script defer src="../visitors/config.js"></script>
+<script defer src="../visitors/panel.js"></script>
+</head>
+<body>
+  <header class="bar"><div class="wrap">
+    <a class="brand" href="../index.html#projects"><b>MOMO</b> ENGINEERING LAB</a>
+    <nav aria-label="日誌章節">
+      <a href="#timeline">時序</a><a href="#problems">踩雷</a><a href="#system">系統</a><a href="#build">機構</a><a href="#demo">影片</a>
+    </nav>
+  <div class="mv-place" data-visitor-page="sumo" hidden><button type="button" class="mv-toggle" aria-controls="mv-panel" aria-expanded="false"><span class="mv-label">簽到瀏覽器 <b class="mv-count">—</b></span><span class="mv-hint">訪客紀錄</span></button></div>
+</div></header>
+  <div class="hero"><div class="wrap">
+    <div>
+      <p class="eyebrow">TIRT 相撲機器人輕量級</p>
+      <h1>相撲機器人<span>搜尋、對正與退出邊線</span></h1>
+      <p>我用超音波找目標，用左右輪調整車頭，再靠車頭的斜面推動測試物。我把走位做成三段。開場離開下陷區，抓到目標後轉向對正，碰到黑線則優先退出。</p>
+    </div>
+    <figure>
+      <img src="assets/finished-robot.webp" alt="相撲機器人成品，灰色前斜板有三組感測開口" width="1400" height="788" fetchpriority="high">
+      <figcaption>灰色成品的前斜板、三組感測開口與左右驅動輪。</figcaption>
+    </figure>
+  </div></div>
+  <main class="wrap">
+    <div class="meta"><span>Arduino Mega 2560 → Uno</span><span>超音波測距 · 紅外線防墜</span><span>雙輪差速 · 3D 列印外殼</span></div>
+    <section id="timeline">
+      <h2>從練習車到 TIRT 輕量級</h2>
+      <ol class="timeline">
+        <li><time datetime="2025-09-20">2025.09.20</time><div><strong>整理開場走位</strong><p>我用 Mega 2560 搭配 L298N，配置五向超音波與四處防墜感測。開場走位依下陷起點和右側斜面調整。</p></div></li>
+        <li><time datetime="2025-09-26">2025.09.26</time><div><strong>把搜尋、對正與推擠接起來</strong><p>我把正前方設為直進，斜前方先修正方向，側面的目標先轉向。我用木地板上的白盒和黑邊板測試兩套走位。</p></div></li>
+        <li><time datetime="2025-09-27">2025.09.27</time><div><strong>高雄 TIRT 輕量級</strong><p>以麋鹿隊參加相撲機器人輕量級，我擔任隊長。</p></div></li>
+        <li><time datetime="2025-10-13">2025.10.13–15</time><div><strong>Uno 改版接上三顆超音波</strong><p>我換用 Arduino Uno 與 ZK-BM1，接上左中右三顆超音波和兩顆防墜感測器。10 月 15 日，三路測距測試都成功。</p></div></li>
+        <li><time datetime="2025-10-25">2025.10.21–25</time><div><strong>調整防墜和鎖定手感</strong><p>我把防墜改為左右雙路，讓程式觸發後跑完後退和轉向，再回到搜尋。對正時以左右距離決定車頭方向。</p></div></li>
+        <li><time datetime="2025-11-02">2025.11.02</time><div><strong>桃園 TIRT 輕量級</strong><p>我跟麋鹿隊到桃園參加 TIRT 相撲機器人輕量級。</p></div></li>
+      </ol>
+    </section>
+    <section id="problems">
+      <h2>踩過的雷與改法</h2>
+      <div class="failure-stack">
+        <details class="case" open>
+          <summary>一開場要先處理下陷的起點</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>起點是深 1 cm、38 × 38 cm 的下陷區，右側有斜面。我先處理車子離開起點的方向。</dd>
+            <dt>改法</dt><dd>我將開場獨立成一段，依序後退和轉向，再交回搜尋。</dd>
+            <dt>結果</dt><dd>我在 9 月 26 日的程式中把開場設為先後退，再做半圈迴轉。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>從 Mega 換到 Uno，馬達驅動也換了介面</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>換成 Uno 後，我要同時接雙路馬達、三組超音波和兩路防墜。L298N 使用 ENA、ENB，ZK-BM1 則使用四個 IN 腳。</dd>
+            <dt>改法</dt><dd>我把 D8–D11 分給馬達，D2–D7 分給超音波，D12 和 D13 接兩側防墜感測器。</dd>
+            <dt>結果</dt><dd>我在 10 月 13 日固定腳位配置，並用同一組接線做整車測試。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>先驗證三路測距，再把讀值交給走位</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>整車一起測時，左、中、右的距離同時影響轉向。我把三顆超音波拆開測。</dd>
+            <dt>怎麼查</dt><dd>我依左、中、右的順序逐顆觸發，把距離分欄印在序列監控，再核對讀值和探頭。</dd>
+            <dt>結果</dt><dd>10 月 15 日，我確認三顆超音波都能正常測距。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>遇到黑線，後退和轉向要做完</summary>
+          <div class="case-body"><dl>
+            <dt>問題</dt><dd>車一後退，感測器就離開黑線。用即時讀值退出防墜分支時，後退與轉向沒有完整接起來。</dd>
+            <dt>改法</dt><dd>我把防墜放在搜尋前。任一側觸發就依序執行煞車、後退、原地轉向，再回到搜尋。單側觸發時往另一側轉，雙側一起觸發時執行迴轉。</dd>
+            <dt>結果</dt><dd>我在 10 月 25 日的程式設定中，將後退與轉向定為同一段退出動作。</dd>
+          </dl></div>
+        </details>
+        <details class="case">
+          <summary>搜尋切到對正時，車頭會卡頓</summary>
+          <div class="case-body"><dl>
+            <dt>症狀</dt><dd>搜尋和對正銜接不順。掃到目標後，還要看左右讀值才能決定修正方向或直接往前。</dd>
+            <dt>改法</dt><dd>我把搜尋、對正和推擠分成 <code>SEARCH</code>、<code>LOCKON</code>、<code>ATTACK</code>，再把開場後的 360° 掃描獨立出來。</dd>
+            <dt>對正門檻</dt><dd>我把左右距離的判斷門檻設為 2 cm。兩側讀值接近時，程式直接進入推擠。</dd>
+          </dl></div>
+        </details>
+      </div>
+    </section>
+    <section id="system">
+      <h2>感測怎麼接到走位</h2>
+      <ol class="flow">
+        <li><strong>搜尋</strong><span>輪流讀超音波，沒找到目標時由左右輪帶動車身掃描。</span></li>
+        <li><strong>對正</strong><span>比較左中右的距離，靠左右輪的速度差調整朝向。</span></li>
+        <li><strong>推擠</strong><span>目標在前方時直進，由固定斜面接觸目標。</span></li>
+        <li><strong>防墜優先</strong><span>任一側讀到邊線時，先跑完退回與轉向，再恢復搜尋。</span></li>
+      </ol>
+      <h3 class="subheading">兩版配置</h3>
+      <div class="table-wrap">
+        <table aria-label="九月配置與十月改版">
+          <thead><tr><th scope="col">項目</th><th scope="col">9 月配置</th><th scope="col">10 月改版</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">主控與驅動</th><td>Mega 2560 · L298N</td><td>Uno · ZK-BM1</td></tr>
+            <tr><th scope="row">超音波</th><td>正前、左右 30°、左右 90°</td><td>正前、左右 30°</td></tr>
+            <tr><th scope="row">防墜規劃</th><td>車身四處</td><td>左、右兩路，讀 D12／D13</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="build">
+      <h2>機構與裝配</h2>
+      <p>從側面看前斜板、輪位和底盤高度，從上方看框架和安裝空間。裝車時連同插頭與彎折後的線束一起量，確認外殼上方要留多少空間。</p>
+      <div class="gallery cad">
+        <figure><a href="assets/cad-side.webp"><img class="side" src="assets/cad-side.webp" alt="側視模型，可見前斜板曲線、內部空間與輪廓" loading="lazy"></a><figcaption>側視模型｜斜板曲線、底盤與輪位。</figcaption></figure>
+        <figure><a href="assets/cad-sensor.webp"><img class="sensor" src="assets/cad-sensor.webp" alt="模型中左右輪之間的雙圓探頭模組" loading="lazy"></a><figcaption>感測器位置｜左右輪之間的中央探頭與支架。</figcaption></figure>
+        <figure><a href="assets/cad-frame.webp"><img class="layout" src="assets/cad-frame.webp" alt="俯視模型，顯示前板、框架、輪位與內部元件" loading="lazy"></a><figcaption>俯視配置｜前板、輪位與內部元件的相對位置。</figcaption></figure>
+        <figure><a href="assets/cad-layout.webp"><img class="layout" src="assets/cad-layout.webp" alt="另一張俯視模型，顯示框架孔位和元件安裝區" loading="lazy"></a><figcaption>框架細部｜固定孔、橫樑與元件安裝區。</figcaption></figure>
+      </div>
+      <h3 class="subheading">組裝照片</h3>
+      <div class="gallery photos">
+        <figure><a href="assets/bench-open.webp"><img src="assets/bench-open.webp" alt="工作桌上的開放式底盤、主控板與標記線束" loading="lazy"></a><figcaption>底盤配線｜裝外殼前，可直接檢查主控板和標記過的接頭。</figcaption></figure>
+        <figure><a href="assets/bench-clearance.webp"><img src="assets/bench-clearance.webp" alt="用角尺檢查接頭與線束高出框架的高度" loading="lazy"></a><figcaption>9 月 25 日｜用角尺量接頭與線束的高度。</figcaption></figure>
+        <figure><a href="assets/bench-front-panel.webp"><img src="assets/bench-front-panel.webp" alt="拆開的紅色前板、超音波探頭和車內電路" loading="lazy"></a><figcaption>10 月 13 日｜紅色前板拆開後，可看到感測器與車內配線。</figcaption></figure>
+      </div>
+    </section>
+    <section id="demo">
+      <h2>實機影片精選</h2>
+      <div class="gallery clips">
+        <figure>
+          <video controls playsinline preload="metadata" poster="assets/finished-demo-poster.webp" aria-label="灰色成品隨方塊位置轉向的展示"><source src="assets/finished-demo.mp4" type="video/mp4"></video>
+          <figcaption><strong>成品展示｜跟著目標轉向</strong>把方塊從車頭移向兩側，從正面看車身如何跟著改變朝向。</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="metadata" poster="assets/edge-board-poster.webp" aria-label="原型在黑邊白板上移動與轉向的測試"><source src="assets/edge-board.mp4" type="video/mp4"></video>
+          <figcaption><strong>黑邊板練習｜靠近邊線時轉向</strong>9 月 26 日俯拍，可看到原型靠近板邊、轉動車身與回到板內的路徑。</figcaption>
+        </figure>
+        <figure class="vertical">
+          <video controls playsinline preload="metadata" poster="assets/floor-short-poster.webp" aria-label="原型在木地板上推動白色盒子"><source src="assets/floor-short.mp4" type="video/mp4"></video>
+          <figcaption><strong>地板測試｜接近並推動白盒</strong>9 月 26 日早上的短段，保留車身起步、接近和接觸盒子的畫面。</figcaption>
+        </figure>
+        <figure class="vertical">
+          <video controls playsinline preload="metadata" poster="assets/floor-turns-poster.webp" aria-label="原型在白色盒子附近多次轉向"><source src="assets/floor-turns.mp4" type="video/mp4"></video>
+          <figcaption><strong>地板測試｜連續調整方向</strong>同一天的另一段，車子在白盒附近幾次轉向，從車頂可看清底盤和前板一起改變方向。</figcaption>
+        </figure>
+        <figure class="vertical">
+          <video controls playsinline preload="metadata" poster="assets/board-push-poster.webp" width="360" height="526" aria-label="相撲機器人轉向後將白色測試杯推至黑邊"><source src="assets/board-push.mp4" type="video/mp4"></video>
+          <figcaption><strong>黑邊板測試｜轉向並推動白杯</strong>紅灰原型在板內起步、調整車頭，再把白色測試杯推到右側黑邊。</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../index.html#projects">← 回作品列表</a></footer>
+</body>
+</html>
