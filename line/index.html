@@ -111,7 +111,8 @@
     .run { max-width: 420px; }
     .run video { aspect-ratio: 9 / 16; max-height: 68vh; object-fit: contain; background: #09151e; }
     @media (max-width: 610px) { .photos, .flow { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -128,7 +129,10 @@
     <div>
       <p class="eyebrow">ESP32 · 七路紅外線感測</p>
       <h1>循跡車<span>從輪速調整到沿黑線轉彎</span></h1>
-      <p>我用 ESP32 讀取車頭的七顆紅外線感測器，再透過 ZK-BM1 控制左右輪。調好輪速後，我發現車子把白底當成直行條件。我把判斷改為以黑線為基準，並加入失線停車分支。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想用循跡練習讓小車根據感測結果自己轉彎。車頭排了七顆感測器，ESP32 讀取黑線落在哪個位置，再透過左右輪的速度差調整方向。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　最初我把讀到白底設成直行條件，車偏離黑線時還會繼續跑。我改成看到黑線才判斷該直走或轉彎，七路都找不到線就停車。實車測試時拍到了沿黑線直行和入彎。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/line-car.webp"><img src="assets/line-car.webp" alt="循跡車正側面，車頭有一排七顆紅外線感測模組，兩側各有一顆驅動輪，上層為電池盒" width="2047" height="2047" fetchpriority="high"></a>

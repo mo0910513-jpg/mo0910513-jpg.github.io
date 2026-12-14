@@ -110,7 +110,8 @@
     .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
     .media img { object-fit: contain; }
     @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -127,7 +128,10 @@
     <div>
       <p class="eyebrow">ESP32 · PN532 · SPI</p>
       <h1>NFC 可攜式標籤讀寫器<span>SPI 通訊、標籤識別與資料讀取</span></h1>
-      <p>我用 ESP32 與 PN532 做一台可攜式 NFC 讀寫器，以自有測試標籤確認通訊和資料讀取，再把控制板、電池和開關放進 3D 列印外殼。第一次測寫時，程式走完流程，實際寫入數卻是零。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想把桌上的 NFC 模組做成一台有電池和開關的手持裝置，用自己的測試標籤練習辨識標籤和讀取資料。我先用 ESP32 確認 PN532 模組的通訊，再把零件裝入 3D 列印外殼。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　讀到標籤的識別碼之後，我再查一般資料區能不能讀出來。有一次測寫流程已跑完，紀錄卻顯示寫入 0 筆。我回頭比對讀回內容和寫入計數，確認這輪實測有完成標籤識別及讀取。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/nfc-enclosure.webp"><img src="assets/nfc-enclosure.webp" alt="打開的藍色 3D 列印外殼，內有控制板、紅色讀卡模組、電池和配線" width="1400" height="788" fetchpriority="high"></a>

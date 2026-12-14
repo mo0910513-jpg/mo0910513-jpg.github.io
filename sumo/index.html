@@ -103,7 +103,8 @@
       .photos img { aspect-ratio: 4 / 5; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -120,7 +121,10 @@
     <div>
       <p class="eyebrow">TIRT 相撲機器人輕量級</p>
       <h1>相撲機器人<span>搜尋、對正與退出邊線</span></h1>
-      <p>我用超音波找目標，用左右輪調整車頭，再靠車頭的斜面推動測試物。我把走位做成三段。開場離開下陷區，抓到目標後轉向對正，碰到黑線則優先退出。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想做一台放到相撲場地上，能自己找目標、轉正車頭並把對方推出去的機器人。車頭用測距感測器找方向，底部用紅外線感測器看場地邊線。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　第一次把防墜加進走位時，車一後退，感測器就離開黑線，後續的轉向也跟著中斷。我把防墜設成優先執行的一整段動作，讓車先完成後退與轉向，再回去找目標。</p>
+      </div>
     </div>
     <figure>
       <img src="assets/finished-robot.webp" alt="相撲機器人成品，灰色前斜板有三組感測開口" width="1400" height="788" fetchpriority="high">

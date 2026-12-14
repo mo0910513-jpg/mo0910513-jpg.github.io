@@ -110,7 +110,8 @@
     .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
     .media img { object-fit: contain; }
     @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -127,7 +128,10 @@
     <div>
       <p class="eyebrow">Python · Tkinter · CVAT · YOLO</p>
       <h1>MOMO Vision Studio 1.1<span>從類別漏訓到看懂驗證結果</span></h1>
-      <p>我從影片擷取影格，在 CVAT 標出目標、A 點和障礙物，再把 YOLO 模型接進 Tkinter 介面。第一版只訓練了介面按鈕。我重新核對類別名單，讓第二輪驗證納入目標與 A 點。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想自己決定電腦要辨識哪些東西，就從影片擷取畫面，逐張標記物件的位置，再用 YOLO 訓練模型。我把辨識結果接到本機介面，方便對照原始畫面和模型畫出來的框。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　第一輪訓練只納入介面按鈕，原本有標的目標和 A 點都漏掉了。我逐項核對標註與訓練名單，第二輪再用保留作驗證的影像確認兩類都有列入報表。頁面下方也列出這次驗證尚未涵蓋的類別。</p>
+      </div>
     </div>
     <figure>
       <div class="metric-card">

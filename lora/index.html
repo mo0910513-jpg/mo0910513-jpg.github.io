@@ -99,7 +99,8 @@
       .case dd + dt { margin-top: .6em; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -116,7 +117,10 @@
     <div>
       <p class="eyebrow">Heltec V3 · Meshtastic</p>
       <h1>LoRa 無線通訊系統<span>從收不到訊號到雙機互傳</span></h1>
-      <p>我用兩台 Heltec V3 做成可攜的 Mesh 通訊節點。剛開始帶著長天線到戶外掃描，接收計數一直是 0。換上短天線後才收到訊號。我也用兩台機器互傳訊息，確認各自都能收發。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想試試看，兩個手持裝置能不能不用基地台就互傳短訊。我用兩台 Heltec V3 搭配 Meshtastic，讓手機負責操作、兩台裝置用 LoRa 收發，再為電池、天線和控制板做外殼。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　我帶著長天線到戶外掃描，接收數一直掛零，換上短天線後才收到訊號。為了確認兩台裝置各自都能收也能發，我把它們設成相同的通訊設定，讓兩台輪流發訊息並核對收到的內容。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/handheld-pair.webp"><img src="assets/handheld-pair.webp" alt="兩台裝入藍色與紫色外殼的 Heltec V3 手持機，各帶一支短天線" width="1400" height="788" fetchpriority="high"></a>

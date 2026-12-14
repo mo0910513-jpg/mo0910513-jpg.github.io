@@ -25,6 +25,7 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 .cad img{aspect-ratio:16/9}.subheading{margin-top:1.65rem}.case code{color:var(--mint);overflow-wrap:anywhere}
 @media(max-width:740px){.photo-grid,.video-grid{grid-template-columns:1fr 1fr}.hero .wrap{padding-block:95px 28px}}
 @media(max-width:540px){.photo-grid,.video-grid,.attachments{grid-template-columns:1fr}.photo-grid img,.video-grid video{aspect-ratio:16/9}}
+.project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
 </style><link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -39,7 +40,10 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
   <div class="wrap">
     <p class="eyebrow">ESP32 · 開發日誌</p>
     <h1>MOMO 桌面電子寵物<span>從螢幕花屏到會聽、會跟著傾斜</span></h1>
-    <p>我先讓兩隻眼睛在小螢幕上動起來，再讓它聽見聲音、跟著機身傾斜、靜置時睡著。真正花時間的是把螢幕、麥克風和姿態感測接在一起後，找出哪一段讓整台裝置重啟。</p>
+    <div class="project-intro">
+      <p><strong>為什麼做</strong>　我想讓桌面上的電子寵物有自己的表情。原本構想用多面小螢幕，後來改成用一面螢幕畫兩隻眼睛，讓它跟著聲音和傾斜改變表情，靜置一段時間後會睡著。</p>
+      <p><strong>卡在哪裡、怎麼改</strong>　一開始畫面有條紋，讀取姿態時整台也會重啟。我用測試圖校正螢幕方向，把畫面切成小區塊來減少記憶體用量，再逐步排查感測器通訊。2.0.7 改用軟體 I²C 後，實機在測試中停止重啟。</p>
+    </div>
   </div>
 </div>
 <main class="wrap">

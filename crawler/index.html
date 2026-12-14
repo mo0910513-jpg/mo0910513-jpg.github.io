@@ -105,7 +105,8 @@
     .detection img { aspect-ratio: 9 / 8; object-fit: cover; object-position: center; }
     thead th:nth-child(2), thead th:nth-child(3) { width: 42%; }
     @media (max-width: 640px) { .demonstration { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -122,7 +123,10 @@
     <div>
       <p class="eyebrow">Raspberry Pi 5 · YOLO</p>
       <h1>AI 識別履帶救援車<span>從攝影機搶占到邊看邊操控</span></h1>
-      <p>我把 USB 攝影機、雙履帶和馬達驅動板裝上同一台車，用筆電看車頭影像、下移動指令，並在電腦端加上 YOLO 物件框。有一輪測試已經能看到影像，馬達端卻收不到指令。我把兩條路徑拆開查，最後一起放到實車上測。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想讓人留在車外，也能從筆電看到車頭視角來操控履帶車。我用樹莓派把影像送到筆電，再讓筆電上的 YOLO 幫忙在畫面裡框出偵測到的物件。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　我曾經看得到畫面，履帶卻沒有反應。我把影像和移動指令分開測，修好馬達服務的啟動腳本後，再用同一次室內試車確認車頭畫面更新和履帶移動能同時運作。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/rescue-cover.webp"><img src="assets/rescue-cover.webp" alt="履帶救援車車頭的 USB 攝影機、雙履帶與上方樹莓派外殼" fetchpriority="high"></a>

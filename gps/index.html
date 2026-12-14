@@ -38,6 +38,7 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 .config-table th,.config-table td{text-align:left}.config-table td:nth-child(2){white-space:nowrap}
 code{overflow-wrap:anywhere}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr;gap:16px;padding-block:30px}.hero-photo{max-width:520px}.hero-photo img{aspect-ratio:1.35}.photo-grid img,.photo-grid figure:first-child img{aspect-ratio:3/4}}
+.project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
 </style><link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -52,7 +53,10 @@ code{overflow-wrap:anywhere}
   <div class="hero-copy">
     <p class="eyebrow">ESP32 · 開發日誌</p>
     <h1>GPS 手持離線地圖<span>從地圖缺磚到戶外定位</span></h1>
-    <p>即使沒有網路，我也想在小螢幕上看地圖、找位置。我用 QGIS 把地圖切成圖磚，存進 microSD，再讓 ESP32 依座標讀取。做成手持裝置之後，最花時間的是看懂空白畫面究竟出在 SD、圖磚，還是 GPS。</p>
+    <div class="project-intro">
+      <p><strong>為什麼做</strong>　我想做一台在沒有行動網路時，仍然可以看地圖和找位置的手持裝置。我先在電腦把地圖分成許多小圖塊存進記憶卡，讓裝置按照畫面位置和縮放比例，只讀取當下需要的圖塊。</p>
+      <p><strong>卡在哪裡、怎麼改</strong>　測試時，GPS 已經傳出資料，畫面卻還沒有顯示位置。我把衛星訊號、定位狀態和地圖讀取分開檢查，讓畫面能顯示目前卡在哪一步。最後帶到戶外測試，確認區域地圖可以讀取，等數分鐘也取得了定位。</p>
+    </div>
   </div>
   <figure class="hero-photo"><img src="assets/fix-closeup.webp" alt="裝殼的 GPS 手持離線地圖顯示 FIX、Z15 地圖和觸控按鈕" fetchpriority="high" width="970" height="880"><figcaption>10 月 31 日戶外畫面，地圖顯示 <code>FIX S11 Z15</code> 和 <code>SD OK</code>。</figcaption></figure>
 </div></div>

@@ -19,6 +19,7 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 @media(max-width:570px){html{scroll-padding-top:96px}.wrap{padding-inline:17px}.bar .wrap{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:9px}.bar nav{width:100%;justify-content:space-between;gap:7px}.meta span+span{padding-left:0;border-left:0}.hero{min-height:365px;background-position:54% 50%}.hero .wrap{padding-block:80px 23px}.evidence-grid,.attachments{grid-template-columns:1fr}.timeline li{grid-template-columns:1fr;gap:3px}.case-body dl{grid-template-columns:1fr;gap:3px}.case-body dd+dt{margin-top:.6rem}.pill{margin-left:.4rem}.forces th,.forces td{padding-inline:7px}section{padding-block:32px}.flow li{padding:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{:root{color-scheme:light;--ink:#132332;--soft:#334958;--line:#aabdc9;--panel:#f1f5f6;--mint:#115c53;--amber:#8a4d13;--bg:#fff}body{background:#fff}.bar{position:static;background:#fff}.hero{background:none;min-height:auto}.hero .wrap{padding-block:24px}.hero p:last-child,.notice{color:var(--ink)}section{padding-block:20px}video{display:none}}
+.project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
 </style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
@@ -33,7 +34,10 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 <div class="hero"><div class="wrap">
   <p class="eyebrow">NEREUS · ROV 開發日誌</p>
   <h1>水下無人載具<span>從試水配重到六推進器量測</span></h1>
-  <p>這台載具用 PS5 手把在岸上操控。我從機構、浮力和控制程式一路整合到下水，後來用電子吊秤比較三種推進器角度，追查同一套動力在前進和側移時為什麼差這麼多。</p>
+  <div class="project-intro">
+    <p><strong>為什麼做</strong>　我想做一台能從岸上操控、把水下畫面傳回來，還能用夾爪取物的載具。它用四具推進器在水平方向移動，另外兩具負責升降，可以用 PS5 手把操作。</p>
+    <p><strong>卡在哪裡、怎麼改</strong>　第一次試水時，載具的前端比較容易浮起，我就在前端加配重。為了弄清楚推進器怎麼擺才適合前進和橫移，我用電子吊秤比較 30°、45°、60° 三種配置。最後選擇 45°，兼顧兩種方向的拉力。</p>
+  </div>
 </div></div>
 <main class="wrap">
   <div class="meta"><span>控制系統與水下實測</span><span>Raspberry Pi 5</span><span>4 具水平＋2 具垂直推進器</span></div>

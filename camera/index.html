@@ -32,6 +32,7 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 .night{max-width:900px;margin:18px auto 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
 .night figcaption{padding:12px 16px;color:var(--soft);font-size:.9rem}.night a{display:block}.night a:focus-visible{outline-offset:-3px}
 #case-file .attachment{max-width:820px}
+.project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
 </style><link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -45,7 +46,10 @@ section{padding-block:45px;border-bottom:1px solid var(--line)}.lede{max-width:7
 <div class="hero"><div class="wrap">
   <p class="eyebrow">ESP32-CAM · 開發日誌</p>
   <h1>ESP32 動物攝影機<span>從反覆誤觸到拍下夜間訪客</span></h1>
-  <p>想看看夜裡有哪些動物會來，我把動作偵測、補光和 SD 錄影裝進一個盒子。第一台拍到動物後，我做了第二台，才發現「能開機、能校時」和「真的有影片」是幾件不同的事。</p>
+  <div class="project-intro">
+    <p><strong>為什麼做</strong>　我想知道晚上有哪些動物會經過鏡頭前，就做了一台平時待命、感應到移動才啟動的攝影機。觸發後，白燈會逐漸亮起，接著把 40 秒的影像存到記憶卡。</p>
+    <p><strong>卡在哪裡、怎麼改</strong>　紅外線感測器有時在鏡頭前沒有動物時也會觸發，改用微波雷達後，又遇到隔著牆也感應得到的問題。我調整雷達朝向，並讓訊號持續到一定時間才開始錄影。最後我用第一台攝影機拍到了夜間經過的動物，也把檔案取出來在電腦上確認能播放。</p>
+  </div>
 </div></div>
 <main class="wrap">
   <div class="meta"><span>ESP32-CAM · OV2640</span><span>RCWL-0516 微波雷達</span><span>microSD · AVI · 事件紀錄</span></div>

@@ -105,7 +105,8 @@
     .chassis { max-width: 540px; }
     .chassis img { height: min(430px, 70vw); object-fit: contain; background: #15232d; }
     @media (max-width: 640px) { .clips { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -122,7 +123,10 @@
     <div>
       <p class="eyebrow">Raspberry Pi 5 · llama.cpp</p>
       <h1>樹莓派離線 AI 互動系統<span>在裝置上執行本機模型</span></h1>
-      <p>我把語言模型、聊天介面和語音播放放在同一台 Raspberry Pi 5 上。前面用 7 吋觸控 LCD 操作「愛薇菈」，後面用 3D 列印外殼固定。開發時，我先讓模型和網頁分別跑起來，再處理開機啟動和語音。哪一段出錯，就回到那一段的輸出單獨測。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想把聊天介面做成一台能獨立擺放的觸控裝置。輸入文字後，由 Raspberry Pi 5 在本機執行語言模型，再把回覆顯示在螢幕上。我也把語音合成和喇叭接進裝置。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　一開始有模型檔載入失敗，後來也遇到手動能跑語音、開機卻啟動失敗。我先換成相容的模型檔單獨測推論，再讓開機服務使用和手動測試相同的 Python 環境，最後在裝置上驗證文字問答和語音播放。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/ai-terminal.jpg"><img src="assets/ai-terminal.jpg" alt="藍色外殼中的觸控螢幕，以 Chromium 顯示愛薇菈本機聊天頁" width="1705" height="960" fetchpriority="high"></a>

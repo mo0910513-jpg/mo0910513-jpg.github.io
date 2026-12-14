@@ -104,7 +104,8 @@
       .photos img { aspect-ratio: 4 / 5; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -121,7 +122,10 @@
     <div>
       <p class="eyebrow">2025 高雄市科展 · 工程學科</p>
       <h1>Arduino 自動掃拖地機器人<span>從避障自走車到掃拖整合</span></h1>
-      <p>我先做了一台能轉彎的自走車，再把吸塵風扇、掃地機構和水箱放進同一個圓形底盤。從一顆正前方的超音波做到左右測距和碰撞補位，期間做過原型、2 號和 3 號，也重新安排了馬達和控制電路的供電。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想讓一台小車一邊避開家具，一邊清潔地面。我從會轉彎的自走車開始，在同一個圓形底盤加上掃地機構、吸塵風扇和供水水箱。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　前方只放一顆測距器時，車會卡在角落。改成左右測距後，兩個探測範圍中間又會漏掉細椅腳。我在正前方加裝有彈簧的撞擊板，讓碰撞也能觸發迴轉。清掃方面，自製掃帚曾卡住並燒損馬達，後來改用滾筒搭配風扇。</p>
+      </div>
     </div>
     <figure>
       <img src="assets/robot-cover.webp" width="1400" height="788" alt="掃拖地機器人成品掀開上蓋，可見水箱旋蓋、風扇與車內配線" fetchpriority="high">

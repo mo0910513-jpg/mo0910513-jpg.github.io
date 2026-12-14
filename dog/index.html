@@ -109,7 +109,8 @@
     .clips video { aspect-ratio: 16 / 9; object-fit: contain; background: #08131a; }
     @media (max-width: 760px) { .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 610px) { .clips, .bench-grid { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -126,7 +127,10 @@
     <div>
       <p class="eyebrow">ESP32 · 四足步態</p>
       <h1>ESP32 電子機械狗<span>把四支腳的前後方向對齊</span></h1>
-      <p>我用 ESP32 控制四顆 MG90S 伺服，每顆伺服帶動一支腳，前方的 LCD1602 顯示開機和待配對狀態。把四支腳一起帶動時，左右鏡像安裝造成的方向差才變得明顯。我改成逐腳測，再用兩組對角腳交替擺動。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想知道只用四顆小伺服馬達，能不能讓四條腿踩出前進步伐。我用 ESP32 讓每顆馬達帶一支腳，並加上小螢幕顯示開機和待配對狀態。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　用同一套角度指令時，因為馬達採左右鏡像安裝，有兩支腳反而往回擺。我以機身正前方為基準逐腳測方向，再分成兩組對角腳輪流擺動，最後在桌上測到機身向前移動。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/bench-unit.jpg"><img src="assets/bench-unit.jpg" alt="機械狗實機，前方為藍色字元 LCD，上方為電池盒，下方由四支伺服搖臂支撐" width="1705" height="960" fetchpriority="high"></a>

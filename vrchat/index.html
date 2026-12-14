@@ -112,7 +112,8 @@
     .media { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; }
     .media img { object-fit: contain; }
     @media (max-width: 550px) { .media { grid-template-columns: 1fr; } }
-  </style>
+  .project-intro p:first-child{max-width:35rem;margin:1rem 0 0;font-size:1.05rem;}.project-intro p + p:last-child{margin-top:.65rem;}
+</style>
 <link rel="stylesheet" href="../visitors/panel.css">
 <script defer src="../visitors/config.js"></script>
 <script defer src="../visitors/panel.js"></script>
@@ -129,7 +130,10 @@
     <div>
       <p class="eyebrow">Blender · FBX · Unity</p>
       <h1>VRChat 角色製作<span>從耳飾權重到進房測試</span></h1>
-      <p>我把原創精靈角色從 Blender 模型做進 VRChat。耳飾拆成多節骨骼後，轉一側時會帶動另一側，局部網格也跟著偏移。我逐段檢查頂點群組和骨骼位置，找出跟錯骨頭的部位。</p>
+      <div class="project-intro">
+        <p><strong>為什麼做</strong>　我想把自己設計的精靈角色帶進 VRChat，在場景裡實際看它動起來。完成 Blender 模型後，我替角色做骨架，再到 Unity 設定人物骨骼，準備進房測試。</p>
+        <p><strong>卡在哪裡、怎麼改</strong>　測試耳飾時，轉動一側會帶到另一側，有些頂點還跟著頭部或肩部移動。我逐節檢查骨骼的位置，並清理頂點跟錯骨頭的設定。最後把角色帶進 VRChat 測試場景確認動作。</p>
+      </div>
     </div>
     <figure>
       <a href="assets/blender-model.webp"><img src="assets/blender-model.webp" alt="Blender 視窗中的原創精靈角色，帶有耳飾、寬袖與分片裙擺" width="1400" height="788" fetchpriority="high"></a>
