@@ -3,6 +3,10 @@
   const host = document.createElement("momo-walker");
   if (document.querySelector(host.localName)) return;
 
+  const visibility = document.createElement("style");
+  visibility.textContent = "body:has(#mv-panel:not([hidden]), dialog[open]) > momo-walker { display: none; }";
+  document.head.append(visibility);
+
   const widget = host.attachShadow({ mode: "open" });
   widget.innerHTML = `
     <style>
@@ -15,7 +19,6 @@
         color: #eaffff;
         font: 600 13px/1.4 system-ui, sans-serif;
       }
-      :host-context(body:has(#mv-panel:not([hidden]), dialog[open])) { display: none; }
       *, *::before, *::after { box-sizing: border-box; }
       [hidden] { display: none !important; }
       button { font: inherit; cursor: pointer; pointer-events: auto; color: inherit; }
